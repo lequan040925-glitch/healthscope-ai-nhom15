@@ -1,0 +1,13 @@
+# HealthScope AI — Dependencies
+# Ghi chú: Ứng dụng có thể chạy NGAY LẬP TỨC không cần cài gói ngoài bằng lệnh: py -3 run.py
+# (Sử dụng chuẩn HTTP Server + SQLite + urllib HTTPS Gemini/OpenAI Function Calling + bộ xuất .docx thuần Python).
+# Nếu muốn chạy qua FastAPI + Uvicorn + kết nối trực tiếp MySQL 8.0, cài thêm các gói sau:
+tzdata>=2024.1
+fastapi>=0.115.0
+uvicorn>=0.30.0
+pydantic>=2.7.0
+SQLAlchemy>=2.0.30
+PyMySQL>=1.1.1
+python-docx>=1.1.2
+pytest>=8.2.0
+httpx>=0.27.0

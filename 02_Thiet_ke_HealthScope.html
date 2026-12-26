@@ -1,0 +1,1165 @@
+<!doctype html><html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+ <title>HealthScope AI · Thiết kế và nghiệm thu</title>
+ <style>
+ *{box-sizing:border-box}body{margin:0;font:16px/1.65 "Segoe UI",Arial,sans-serif;color:#1d3547}html{scroll-padding-top:32px}
+ header{padding:14px 4%;background:#092d40;color:white;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+ header strong{font-size:21px;letter-spacing:-.5px;margin-right:auto}header b{color:#66e3cd}header a,button{background:#126a69;border:0;color:white;font:600 14px "Segoe UI",sans-serif;padding:11px 15px;border-radius:8px;text-decoration:none;cursor:pointer}header button{background:#23465a}
+ main{max-width:1400px;margin:auto;display:grid;grid-template-columns:300px minmax(0,1fr)}
+ nav{position:sticky;top:0;align-self:start;max-height:100vh;overflow:auto;padding:25px 15px 25px 22px;background:#f5f8fa;border-right:1px solid #dee7ed}
+ nav a{display:block;font-size:14px;text-decoration:none;padding:8px 12px;border-radius:7px;color:#2d5266;line-height:1.4}
+ nav a:hover,nav a.active{background:#d9efea;color:#005d58}
+ nav strong{display:block;font-size:13px;letter-spacing:1.3px;margin:0 0 10px 12px;color:#527186}
+ article{padding:34px 5% 100px;min-width:0;overflow-wrap:anywhere}
+ h1,h2,h3{line-height:1.23;color:#10384c}h1{font-size:44px;margin:0;letter-spacing:-1.5px}
+ h1+p{font-size:23px;line-height:1.4;color:#006e69;margin:9px 0}h1+p+p{color:#51697e;margin-top:4px;font-size:14px}
+ h2{font-size:27px;border-top:1px solid #d7e6eb;padding-top:24px;margin:46px 0 17px;letter-spacing:-.55px}h2:first-of-type{margin-top:28px}
+ h3{font-size:20px;margin:28px 0 7px;color:#006863}p{margin:12px 0}li{margin-bottom:7px}
+ a{color:#00675f;text-underline-offset:3px}.wrap{overflow:auto;margin:18px 0}
+ table{border-collapse:collapse;min-width:610px;width:100%;font-size:14.5px;line-height:1.48}
+ thead{background:#113c50;color:white;text-align:left}
+ td,th{padding:11px 13px;border-bottom:1px solid #e1e9ef;vertical-align:top}
+ tbody tr:nth-child(even){background:#f2f7f8}td:first-child{font-weight:600;min-width:100px}
+ code{font-family:Consolas,monospace;font-size:.91em;background:#edf4f5;padding:1px 3px}
+ pre{padding:18px;overflow:auto;background:#0e3348;color:#ebfffd;border-radius:10px;line-height:1.55}pre code{background:none;padding:0}strong{font-weight:650}
+ @media(max-width:900px){main{display:block}nav{position:static;max-height:none;padding:15px}nav a{display:none}nav strong{display:none}nav select{display:block!important;width:100%;padding:9px;color:#0b394a;border:1px solid #bbd0db;background:white;border-radius:6px}article{padding:24px 4%}h1{font-size:35px}h1+p{font-size:20px}h2{font-size:23px}}
+ @media print{header,nav{display:none}article,main{display:block;padding:0}body{font-size:10.5pt}h2,h3{break-after:avoid}tr,pre{break-inside:avoid}table{min-width:0;font-size:9pt}td,th{padding:6px}thead,pre{color:black;background:#eaf0f3}pre{white-space:pre-wrap}.wrap{overflow:visible}}
+ </style>
+ <header><strong>HealthScope <b>AI</b></strong><a href="01_Demo_HealthScope.html">Mở bản thử ↗</a><button onclick="window.print()">In tài liệu</button></header>
+ <main><nav><strong>NỘI DUNG</strong><a href="#s1">01. Quyết định sản phẩm</a><a href="#s2">02. Người dùng và các quyết định cần hỗ trợ</a><a href="#s3">03. Thiết kế giao diện</a><a href="#s4">04. Hỏi dữ liệu bằng tiếng Việt</a><a href="#s5">05. Điều tra ngày bất thường</a><a href="#s6">06. Mô phỏng và tìm ngưỡng tối thiểu</a><a href="#s7">07. Báo cáo điều hành</a><a href="#s8">08. Ánh xạ các dashboard và nguồn</a><a href="#s9">09. Kiến trúc hệ thống</a><a href="#s10">10. Backend và hợp đồng API</a><a href="#s11">11. Cách triển khai theo từng bước</a><a href="#s12">12. Kiểm thử và điều kiện nghiệm thu</a><a href="#s13">13. Phân công và tiến độ đề xuất</a><a href="#s14">14. Kịch bản bảo vệ và minh chứng</a><a href="#s15">15. Tiêu chuẩn chốt bài</a><select style="display:none" aria-label="Đến mục" onchange="location.hash=this.value"><option value="">Chọn một mục…</option></select></nav><article><h1>HealthScope AI</h1>
+<p>Hệ thống trợ lý thông minh hỗ trợ phân tích và ra quyết định từ kho dữ liệu y tế</p>
+<p>Nhóm 15 Healthcare · DW &amp; BI · Bản thiết kế triển khai và nghiệm thu</p>
+<h2 id="s1">01. Quyết định sản phẩm</h2>
+<p><strong>Câu hỏi trung tâm</strong> — Ngày nào có số lượt tiếp nhận khác thường, nhóm lượt nào đóng góp nhiều nhất vào biến động, chi phí của đúng nhóm này là bao nhiêu và nếu đổi ngưỡng thì kết quả toàn kỳ thay đổi ra sao?</p>
+<p>Trang đầu nên là <strong>Điều tra ngày</strong>. Người xem thấy ngay một phát hiện có thể kiểm chứng. Từ đó họ hỏi tiếp bằng tiếng Việt, kiểm tra cách tính, thử một kịch bản và mang kết quả vào báo cáo. Cả bốn chức năng dùng chung định nghĩa chỉ số, thời gian và nguồn dữ liệu.</p>
+<p><strong>Đề xuất cho báo cáo.</strong> Bản Word hiện có mục 3.11 về Open-Meteo và 3.12 về học máy do Nghĩa phụ trách. Đặt HealthScope AI ở mục 3.13 như ứng dụng khai thác kết quả của kho, chuyển phần Publish sang 3.14 nếu Đạt đồng ý. Nếu nhóm chỉ trình bày hai hướng mở rộng, đặt ứng dụng ở 3.10 như lớp khai thác bổ sung sau các dashboard. Giữ phần học máy riêng đến khi có kết quả huấn luyện và đánh giá thật.</p>
+<h3>Những gì đã chạy được</h3>
+<div class="wrap"><table>
+<thead>
+<tr>
+<th>Hạng mục</th>
+<th>Bản thử đi kèm</th>
+<th>Cần thực hiện để nghiệm thu ứng dụng AI</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Hỏi dữ liệu</td>
+<td>6 câu hỏi định sẵn, thay ngày và xem nguồn</td>
+<td>Hiểu câu tự do, hỏi lại khi mơ hồ, kiểm tra quyền và kiểm chứng dữ kiện</td>
+</tr>
+<tr>
+<td>Điều tra</td>
+<td>851 ngày, biểu đồ 29 ngày, phân rã theo loại lượt, chi phí cấp lượt, cơ sở, quận và thời tiết</td>
+<td>Truy vấn kho qua API, bộ lọc đồng bộ, kiểm định quy tắc cảnh báo, xuất bằng chứng</td>
+</tr>
+<tr>
+<td>Mô phỏng</td>
+<td>Thay đổi mức tăng nhu cầu, số ngày vượt tối đa, ngưỡng thử và tìm ngưỡng tối thiểu</td>
+<td>Lưu, so sánh và chạy lại kịch bản bằng API trên từng phạm vi hợp lệ</td>
+</tr>
+<tr>
+<td>Báo cáo</td>
+<td>Báo cáo theo mẫu, in hoặc lưu PDF từ trình duyệt</td>
+<td>Tóm tắt có AI, lưu phiên bản, truy vết số liệu, tải Word nếu cần</td>
+</tr>
+<tr>
+<td>Nguồn</td>
+<td>SQLite trong RAM khi dựng bản thử từ CSV, sau đó chỉ đọc số tổng hợp nhúng trong trang</td>
+<td>Tài khoản đọc MySQL, xác nhận ánh xạ cột, phiên bản dữ liệu và đối soát theo refresh</td>
+</tr>
+</tbody></table></div>
+<p><a href="01_Demo_HealthScope.html">Mở bản thử HealthScope</a>. Tệp này chạy độc lập. Khi dùng trên lớp, giữ bản dự phòng ngoại tuyến. Trong bản thử, mọi phép tính đều xác định, chưa có mô hình ngôn ngữ, tài khoản, gọi dịch vụ bên ngoài hoặc đọc trực tiếp tệp PBIX.</p>
+<h3>Sự khác biệt so với Forma BI</h3>
+<p>Học <a href="https://github.com/calendardk/forma-bi/tree/41aedbd7b075a680092f53140ee8df508e190860">Forma BI</a> ở cách biến câu hỏi thành thao tác phân tích và cho xem bằng chứng. Phần tự phát triển của nhóm gồm từ điển KPI Healthcare, đối chiếu nhiều cấp độ dữ liệu, phân rã một ngày bất thường và giải bài toán ngược về ngưỡng. Không cần dựng trình nhập tệp đa ngành, kéo thả dashboard, quản lý hàng chục nguồn hay huấn luyện LLM. Bản thử viết riêng theo dữ liệu của nhóm.</p>
+<h2 id="s2">02. Người dùng và các quyết định cần hỗ trợ</h2>
+<div class="wrap"><table>
+<thead>
+<tr>
+<th>Người dùng</th>
+<th>Câu hỏi thường gặp</th>
+<th>Kết quả đủ để hành động</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Ban điều hành</td>
+<td>Đỉnh vừa xảy ra nằm ở loại lượt nào?</td>
+<td>So với 28 ngày trước, thành phần tăng và giảm, cơ sở cần xem kỹ</td>
+</tr>
+<tr>
+<td>Phòng vận hành</td>
+<td>Ngưỡng nào cho phép tối đa 15 ngày vượt?</td>
+<td>So sánh mốc đang xét, ngưỡng nhỏ nhất, tổng lượt vượt và ngày đỉnh</td>
+</tr>
+<tr>
+<td>Phòng tài chính</td>
+<td>Bảo hiểm chi bao nhiêu cho nhóm tiếp nhận hôm đó?</td>
+<td>Phí, chi trả, tỷ lệ, phần chênh, định nghĩa và phạm vi KPI-13</td>
+</tr>
+<tr>
+<td>Nhà phân tích</td>
+<td>Tại sao số liệu khác trang D1 hoặc D5?</td>
+<td>Ngày địa phương, bộ lọc, định nghĩa, SQL mẫu và số dòng</td>
+</tr>
+<tr>
+<td>Nhóm quản trị dữ liệu</td>
+<td>Kết quả còn khớp sau khi nạp lại không?</td>
+<td>Mã lần nạp, phiên bản KPI, kết quả kiểm tra, thời gian làm mới</td>
+</tr>
+</tbody></table></div>
+<p>Bản demo chỉ cần một người dùng cục bộ. Nếu nhiều người dùng, cấp quyền theo vai trò ở backend. Người xem đọc chỉ số tổng hợp. Nhà phân tích được so sánh nhóm và xem truy vấn đã lược dữ liệu nhạy cảm. Quản trị được đổi ánh xạ chỉ số và chạy đối soát. Chỉ làm việc với dữ liệu mô phỏng trong phạm vi môn học.</p>
+<h3>Luồng trình diễn liền mạch</h3>
+<ol>
+<li>Chọn 08/03/2020. Nhìn từ 941 lượt khám xuống 172 lượt thuộc phạm vi D5.</li>
+<li>Chọn “Điều gì thay đổi?”. Phân rã mức chênh theo nội trú, cấp cứu và khám khẩn.</li>
+<li>Hỏi “Bảo hiểm chi bao nhiêu cho nhóm này?”. Giữ nguyên ngày và nhóm 172 lượt.</li>
+<li>Chuyển sang “Mô phỏng”. Hiển thị rõ phạm vi chuyển sang toàn bộ 851 ngày. Người dùng đặt mục tiêu tối đa 15 ngày vượt và so sánh với 75 lượt/ngày.</li>
+<li>Xuất báo cáo có hai phần. Một phần mô tả ngày cụ thể, một phần mô tả kịch bản toàn kỳ. Từng phần có mẫu số riêng.</li>
+</ol>
+<h2 id="s3">03. Thiết kế giao diện</h2>
+<h3>Bố cục và quy chuẩn</h3>
+<ul>
+<li>Thanh trên cùng dùng nền xanh đậm #092D40, tên HealthScope AI bên trái, nguồn và tình trạng kết nối bên phải. Trạng thái gồm “Tra cứu theo mẫu”, “Đã kết nối AI”, “Nguồn chưa đối soát”. Chỉ hiện trạng thái do hệ thống kiểm tra.</li>
+<li>Dùng bốn mục Hỏi dữ liệu, Điều tra, Mô phỏng, Báo cáo. Mỗi mục là một công việc hoàn chỉnh. Trên desktop dùng thanh ngang, trên điện thoại chia hai hàng. Cấu hình nguồn và lịch sử chưa cần thành mục chính.</li>
+<li>Khổ tham chiếu 1440 × 900 và 1366 × 768. Vùng nội dung rộng tối đa 1390 px. Khoảng cách 16–24 px. Bốn thẻ số trên một hàng, hai cột khi màn hình hẹp. Biểu đồ lớn chiếm khoảng 60%, cơ cấu chiếm 40%. Dưới 880 px chuyển phần phân tích thành một cột.</li>
+<li>Dùng Segoe UI hoặc Be Vietnam Pro có dấu tiếng Việt. Tiêu đề trang 28–32 px, tiêu đề khối 18–20 px, số nổi bật 28–34 px, nội dung 15–16 px, chú thích ít nhất 13 px. Thứ tự bàn phím theo luồng đọc, tên đầy đủ cho điều khiển, trạng thái có chữ, bảng dữ liệu đi cùng biểu đồ.</li>
+<li>Xanh ngọc #006E69 cho ngày chọn và hành động chính, xanh lam #3470A6 cho so sánh, cam đậm cho ngưỡng. Phân biệt cảnh báo vận hành, cờ chất lượng và lỗi hệ thống bằng nhãn riêng. Giữ ký hiệu USD, °C, cm, lượt/ngày, lượt/quận-ngày. Hiện 7,754 và 8.7 theo quy ước chung. Giao diện dùng ngày/tháng/năm, API dùng YYYY-MM-DD.</li>
+<li>Hiện kỳ dữ liệu, phiên bản, điều kiện chọn và ngày làm mới gần kết quả. Không gọi bản dữ liệu lịch sử là “thời gian thực”. Thông báo khi chuyển phạm vi, khi bộ lọc làm mất dữ liệu hoặc khi phải dùng chế độ dự phòng.</li>
+</ul>
+<h3>Trạng thái dùng chung trong bản đầy đủ</h3>
+<div class="wrap"><table>
+<thead>
+<tr>
+<th>Biến</th>
+<th>Vai trò</th>
+<th>Khi chuyển màn hình</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>snapshot_id, metric_version</td>
+<td>Cố định dữ liệu và quy ước</td>
+<td>Giữ đến khi chọn cập nhật. Báo cáo cũ giữ phiên bản cũ</td>
+</tr>
+<tr>
+<td>focus_date, cohort</td>
+<td>Ngày điều tra và tập lượt</td>
+<td>Mang từ Điều tra sang Hỏi và phần ngày của báo cáo</td>
+</tr>
+<tr>
+<td>period_start, period_end</td>
+<td>Khoảng so sánh hoặc mô phỏng</td>
+<td>Hiện riêng, không tự thu về một ngày</td>
+</tr>
+<tr>
+<td>county_id, organization_id</td>
+<td>Quận cư trú và cơ sở tiếp nhận</td>
+<td>Chỉ mang theo nếu dữ liệu hỗ trợ giao hai điều kiện</td>
+</tr>
+<tr>
+<td>growth_pct, capacity, max_days</td>
+<td>Giả định tình huống</td>
+<td>Lưu từng kịch bản. Không tác động dữ liệu lịch sử</td>
+</tr>
+<tr>
+<td>evidence_ids</td>
+<td>Các kết quả đã được kiểm tra</td>
+<td>Gắn vào đoạn nhận định và báo cáo</td>
+</tr>
+</tbody></table></div>
+<p>Đổi ngày phải xóa câu trả lời cũ hoặc gắn nhãn ngày cũ. Nếu API trả kết quả của bộ lọc trước, frontend bỏ kết quả đó bằng request_id. Khi đổi phạm vi, xóa các lựa chọn không còn tương thích và thông báo cho người dùng. Không áp bộ lọc cơ sở vào bảng chỉ có quận cư trú.</p>
+<h2 id="s4">04. Hỏi dữ liệu bằng tiếng Việt</h2>
+<h3>Trải nghiệm mong muốn</h3>
+<p>Bên trái là lịch sử câu hỏi theo phiên. Ở giữa là câu trả lời chính, số liệu, một biểu đồ hoặc bảng và hai câu gợi ý tiếp theo. Bên phải là ngăn “Kiểm chứng” có thể thu gọn với tên KPI, tử số, mẫu số, thời gian, nguồn và câu SQL đã dùng. Ô nhập cố định ở cuối vùng trò chuyện, Enter để hỏi, Shift+Enter để xuống dòng. Trên điện thoại, lịch sử và kiểm chứng mở theo yêu cầu.</p>
+<p>Khi chưa nhập gì, gợi ý các câu có đáp án đã kiểm tra. Khi đang xử lý, hiển thị bước thực tế như “Đang xác định KPI” hoặc “Đang truy vấn”. Nếu mất mạng, chuyển về câu hỏi định sẵn và nêu trạng thái. Nếu không có tập dữ liệu phù hợp, trả lý do và phương án gần nhất.</p>
+<div class="wrap"><table>
+<thead>
+<tr>
+<th>Câu hỏi</th>
+<th>Công cụ dự kiến</th>
+<th>Cách ứng xử</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Ngày nào tiếp nhận nhiều nhất?</td>
+<td>find_peak</td>
+<td>Dùng tổng theo ngày địa phương. Trả tất cả ngày đồng hạng hoặc ngày đầu và số ngày đồng hạng</td>
+</tr>
+<tr>
+<td>Hôm đó có bao nhiêu người?</td>
+<td>get_day</td>
+<td>Lấy ngày từ kết quả trước. Đếm bệnh nhân duy nhất trong tập đang chọn</td>
+</tr>
+<tr>
+<td>Bảo hiểm trả bao nhiêu?</td>
+<td>get_finance</td>
+<td>Nếu thiếu phạm vi chi phí, hỏi phí cấp lượt hay toàn phần</td>
+</tr>
+<tr>
+<td>Cơ sở nào đứng đầu?</td>
+<td>rank_groups</td>
+<td>Hỏi đứng đầu theo lượt hay chi phí nếu ngữ cảnh chưa xác định</td>
+</tr>
+<tr>
+<td>Tại sao tăng?</td>
+<td>investigate_day</td>
+<td>Trả mức chênh theo thành phần, gợi ý kiểm tra. Tránh khẳng định nguyên nhân</td>
+</tr>
+<tr>
+<td>Tăng 20% thì sao?</td>
+<td>simulate</td>
+<td>Hỏi tăng nhu cầu hay tăng ngưỡng nếu chưa rõ</td>
+</tr>
+<tr>
+<td>So sánh tỷ lệ tái nhập của hai viện</td>
+<td>get_readmission</td>
+<td>Chỉ mở khi đã xác nhận cờ trên lượt gốc, dữ liệu theo dõi và mẫu số</td>
+</tr>
+<tr>
+<td>Cho danh sách số điện thoại bệnh nhân</td>
+<td>Không cấp công cụ</td>
+<td>Từ chối truy vấn cá nhân và gợi ý bảng tổng hợp</td>
+</tr>
+</tbody></table></div>
+<h3>Cách kết nối AI</h3>
+<p>Backend nhận câu hỏi, ngữ cảnh đã xác thực và danh sách chỉ số được cấp quyền. Mô hình chỉ chọn tên công cụ cùng tham số có kiểu. Backend kiểm tra, chạy truy vấn định trước và trả bằng chứng. Dùng <a href="https://ai.google.dev/gemini-api/docs/function-calling">function calling của Gemini</a> qua một lớp adapter. Nếu nhóm chọn nhà cung cấp khác, giữ nguyên hợp đồng công cụ. Chọn một nhà cung cấp cho lần demo đầu, cấu hình model ở máy chủ.</p>
+<pre><code class="language-json">{
+  &quot;tool&quot;: &quot;get_finance&quot;,
+  &quot;arguments&quot;: {
+    &quot;date&quot;: &quot;2020-03-08&quot;,
+    &quot;cohort&quot;: &quot;d5_intake&quot;,
+    &quot;metric_id&quot;: &quot;KPI-13&quot;
+  }
+}
+</code></pre>
+<p>Phần lịch sử truyền cho mô hình chỉ giữ ý định gần nhất, ngày, phạm vi và mã bằng chứng. “Hôm đó” lấy ngày từ trường có kiểu, không đoán bằng tìm chuỗi trong văn bản. Nếu có hai ngày trong kết quả trước thì yêu cầu người dùng chọn. Giới hạn gợi ý cho MVP là 3 lần gọi công cụ mỗi câu, 15 giây cho nhà cung cấp, 1 lần thử lại với lỗi tạm thời. Không tự động thử lại truy vấn không hợp lệ.</p>
+<p><strong>Hợp đồng câu trả lời.</strong> Mô hình trả mã nhận định và mã bằng chứng. Ví dụ <code>{&quot;statement&quot;:&quot;coverage_share&quot;,&quot;refs&quot;:[&quot;E1.paid&quot;,&quot;E1.claim&quot;]}</code>. Backend dựng câu “Bảo hiểm chi trả 9,859.04 USD trên 22,112.18 USD, tương đương 44.59%” bằng số thật. Không cho mô hình tự điền số, SQL, tên bệnh nhân hay kết luận chẩn đoán. Nếu bằng chứng thiếu hoặc không khớp phạm vi, trả bảng xác thực và bỏ phần diễn giải đó.</p>
+<h2 id="s5">05. Điều tra ngày bất thường</h2>
+<p><strong>Mục tiêu</strong> — Trong một màn hình, người xem xác định được mức biến động, loại lượt chi phối, cơ sở, quận cư trú, mức chi trả và giới hạn của kết luận.</p>
+<h3>Thứ tự đọc trên trang</h3>
+<ol>
+<li>Chọn ngày, đi tới ngày trước hoặc sau, trở về đỉnh kỳ. Tên ngày luôn xuất hiện trong tiêu đề. Bộ lọc toàn mạng lưới là mặc định.</li>
+<li>Đọc bốn thẻ gồm lượt tiếp nhận trên tổng lượt khám, bệnh nhân duy nhất, số cơ sở và phí cấp lượt. Tất cả cùng dùng nhóm D5 trừ tổng lượt khám làm mốc so sánh.</li>
+<li>Đọc biểu đồ 29 ngày, gồm ngày chọn và tối đa 14 ngày mỗi phía, dịch cửa sổ ở biên dữ liệu. Phần sau ngày chọn chỉ để nhìn lại lịch sử. Đường 25 lượt là ngưỡng vận hành minh họa. Điểm bất thường chỉ dùng các ngày trước.</li>
+<li>Xem cơ cấu và bảng đóng góp. Tiếp theo là hai danh sách xếp hạng riêng theo cơ sở và quận. Gắn thời tiết ở quận cư trú. Một cơ sở có thể phục vụ nhiều quận.</li>
+<li>Mở định nghĩa hoặc chuyển sang mô phỏng. Bản đầy đủ nên cho chọn ngày trực tiếp từ cột hoặc danh sách cờ và cho hạ cấp từ cơ sở đến loại lượt. Không yêu cầu hiển thị hồ sơ cá nhân.</li>
+</ol>
+<h3>Hai cách so sánh phục vụ hai câu hỏi</h3>
+<p><strong>Phát hiện ngày tăng khác thường.</strong> Xét đúng 28 ngày lịch trước ngày t, có cả ngày 0 lượt. Tính m là trung vị và MAD là trung vị của trị tuyệt đối các chênh lệch so với m. Điểm bằng (số lượt hôm nay − m) / (1.4826 × MAD). Bản thử gắn cờ khi điểm lớn hơn 3. Chưa đủ lịch sử hoặc MAD bằng 0 thì báo chưa chấm điểm và vẫn hiện số lượt. Đây là quy tắc thử nghiệm, không có nghĩa xác suất bất thường đã được hiệu chỉnh. Kết quả khác phương pháp STL trên chuỗi mọi lượt khám trong phần EDA của nhóm.</p>
+<p><strong>Giải thích mức chênh.</strong> Dùng trung bình 28 ngày để chênh lệch các nhóm cộng lại khớp tổng. Tại ngày 08/03/2020, trung vị là 38, MAD là 19.5, điểm xấp xỉ 4.63. Dùng trung bình, các số liệu như sau.</p>
+<div class="wrap"><table>
+<thead>
+<tr>
+<th>Nhóm</th>
+<th align="right">Trung bình 28 ngày trước</th>
+<th align="right">Ngày 08/03</th>
+<th align="right">Chênh lệch lượt/ngày</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Nội trú</td>
+<td align="right">44.14</td>
+<td align="right">163</td>
+<td align="right">+118.86</td>
+</tr>
+<tr>
+<td>Cấp cứu và khám khẩn</td>
+<td align="right">11.21</td>
+<td align="right">9</td>
+<td align="right">−2.21</td>
+</tr>
+<tr>
+<td>Tổng</td>
+<td align="right">55.36</td>
+<td align="right">172</td>
+<td align="right">+116.64</td>
+</tr>
+</tbody></table></div>
+<p>Tính bằng số đầy đủ trước khi làm tròn nên cộng các dòng hiển thị có thể lệch 0.01. Có thể kết luận nội trú đóng góp phần lớn mức tăng và phần còn lại bù trừ một phần. Câu “cấp cứu tăng đột biến” chưa được số liệu này ủng hộ. Mức chênh 134 so với trung vị là một phép so sánh khác.</p>
+<h3>Hồ sơ bằng chứng chuẩn cho buổi bảo vệ</h3>
+<div class="wrap"><table>
+<thead>
+<tr>
+<th>Câu hỏi</th>
+<th>Kết quả từ nguồn</th>
+<th>Điều cần giữ nguyên</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Bao nhiêu lượt trong ngày?</td>
+<td>941 lượt khám, 172 lượt tiếp nhận D5</td>
+<td>3 cấp cứu + 6 khám khẩn + 163 nội trú</td>
+</tr>
+<tr>
+<td>Có bao nhiêu người?</td>
+<td>171 bệnh nhân duy nhất, 67 cơ sở trong nhóm D5</td>
+<td>Đếm khóa duy nhất. Một người có thể khám nhiều lần</td>
+</tr>
+<tr>
+<td>Có liên quan COVID?</td>
+<td>161 trong 172 lượt, 162 trong 941 lượt</td>
+<td>Theo mô tả chứa COVID, khác KPI-07 xác nhận SNOMED</td>
+</tr>
+<tr>
+<td>Phí cấp lượt của nhóm D5?</td>
+<td>22,112.18 USD, bảo hiểm 9,859.04 USD, chênh 12,253.14 USD</td>
+<td>Tỷ lệ 44.59% theo KPI-13. Không gán chênh lệch thành tiền đã thực thu</td>
+</tr>
+<tr>
+<td>Cơ sở đứng đầu?</td>
+<td>Newton-Wellesley Hospital 11 lượt, Lowell General Hospital 10, Hallmark Health System 8</td>
+<td>Phân nhóm theo mã cơ sở</td>
+</tr>
+<tr>
+<td>Quận cư trú?</td>
+<td>Middlesex 46, Worcester 29, Essex 19 lượt</td>
+<td>Không suy ra bệnh nhân được khám tại chính quận cư trú</td>
+</tr>
+<tr>
+<td>Thời tiết tại Middlesex?</td>
+<td>Trung bình 3.5 °C, tuyết 0.0 cm</td>
+<td>Một quan sát cho mỗi quận và ngày, không nhân theo số lượt</td>
+</tr>
+</tbody></table></div>
+<p>Đánh giá thêm ở bước triển khai bằng cách quét các ngày theo thứ tự thời gian, so với cờ tĩnh 25, ghi số cảnh báo trên mỗi 30 ngày, xem thủ công ngày có và không có cờ. Thử cửa sổ 14, 28 và 56 ngày trên tập phát triển, cố định cấu hình trước khi kiểm tra trên giai đoạn sau. Nếu chưa có nhãn độc lập, báo tỷ lệ gắn cờ và kết quả rà soát, không tuyên bố độ chính xác phát hiện bệnh.</p>
+<h2 id="s6">06. Mô phỏng và tìm ngưỡng tối thiểu</h2>
+<h3>Thiết kế tương tác</h3>
+<p>Ba điều khiển gồm số ngày vượt tối đa, tăng nhu cầu theo phần trăm và ngưỡng người dùng muốn thử. Mặc định tương ứng là 15 ngày, 0% và 75 lượt/ngày. Bên phải hiển thị ngưỡng tối thiểu, ngày vượt, tổng lượt vượt, bảng phương án đạt và chưa đạt. Có nút khôi phục mặc định. Tại bước sau có thể lưu hai kịch bản A và B rồi so sánh với cùng kỳ, cùng tập lượt.</p>
+<ul>
+<li><strong>Số ngày vượt</strong> đo tần suất. Chỉ đếm ngày có N lớn hơn K.</li>
+<li><strong>Tổng lượt vượt</strong> đo độ lớn. Cộng max(N − K, 0) của từng ngày. Công suất dư ngày khác không xóa phần vượt của ngày trước.</li>
+<li><strong>Mức tăng nhu cầu</strong> nhân từng giá trị lịch sử với (1 + g/100), làm tròn nửa lên từng ngày. Trong bản thử, g là phần trăm nguyên từ 0 đến 50. Quy tắc này là giả định mô phỏng.</li>
+<li><strong>Ngưỡng nhỏ nhất</strong> là giá trị ở vị trí M + 1 khi sắp xếp số lượt giảm dần, với M là số ngày vượt tối đa. Bất kỳ ngưỡng nguyên thấp hơn đều để lại ít nhất M + 1 ngày vượt. Nếu M bằng hoặc lớn hơn số ngày quan sát, ngưỡng tối thiểu là 0 với điều kiện K không âm. Nếu chưa có ngày nào thì trả “Chưa có dữ liệu”.</li>
+<li><strong>Kiểm tra biên</strong> xác minh số ngày vượt ở K đạt mục tiêu và ở K − 1 không đạt khi K &gt; 0. Khi các ngày đồng hạng, kết quả có thể thấp hơn số ngày cho phép.</li>
+</ul>
+<div class="wrap"><table>
+<thead>
+<tr>
+<th align="right">Ngưỡng lượt/ngày</th>
+<th align="right">Số ngày vượt</th>
+<th align="right">Tổng lượt vượt</th>
+<th>Nhận định tại mục tiêu tối đa 15 ngày</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="right">25</td>
+<td align="right">39</td>
+<td align="right">1,847</td>
+<td>Mốc gốc D5</td>
+</tr>
+<tr>
+<td align="right">67</td>
+<td align="right">16</td>
+<td align="right">807</td>
+<td>Chưa đạt</td>
+</tr>
+<tr>
+<td align="right">68</td>
+<td align="right">14</td>
+<td align="right">791</td>
+<td>Nhỏ nhất đạt mục tiêu</td>
+</tr>
+<tr>
+<td align="right">70</td>
+<td align="right">14</td>
+<td align="right">763</td>
+<td>Ít lượt vượt hơn mức 68</td>
+</tr>
+<tr>
+<td align="right">75</td>
+<td align="right">14</td>
+<td align="right">693</td>
+<td>Bớt 70 lượt vượt so với 70</td>
+</tr>
+</tbody></table></div>
+<p>Ngày 28/02 và 15/03/2020 đều đúng 68 lượt, nên khi tăng từ 67 lên 68 có hai ngày cùng ra khỏi nhóm vượt. 14 ngày còn lại liên tục từ 01 đến 14/03/2020. Cùng số ngày vượt có thể đi kèm tổng phần vượt khác nhau. Đây là câu hỏi quản trị có giá trị hơn việc chỉ đổi màu thẻ.</p>
+<p><strong>Giới hạn.</strong> Đây là mức nhỏ nhất thỏa mục tiêu trong quá khứ dưới giả định năng lực cố định toàn mạng lưới. Chưa có hàm chi phí, giới hạn nhân lực hoặc số giường theo ca. Không quy đổi 68 lượt thành 68 giường, không coi lượt vượt là lượt bị từ chối, không gọi kết quả này là dự báo hay tối ưu chi phí. Nếu nhúng dự báo sau này, tách cột thực tế và dự báo, chạy các kịch bản trên tập dự báo được đánh giá ngoài mẫu.</p>
+<h2 id="s7">07. Báo cáo điều hành</h2>
+<p>Bản thử dựng một trang in A4 từ ngày và giả định hiện thời. Nhấn “In / Lưu PDF”, chọn máy in PDF của trình duyệt, dùng khổ A4 và tắt đầu chân trang tự động nếu cần. Việc in hoạt động ngoại tuyến. Không cần đưa tên bệnh nhân hoặc tài khoản lên bản trình chiếu.</p>
+<p><strong>Bản đầy đủ nên có quy trình xem trước → kiểm tra bằng chứng → chốt phiên bản → xuất.</strong> Phần đầu có ngày, phạm vi, phiên bản nguồn và đơn vị. Phần tiếp theo ghi thay đổi so với mốc, thành phần đóng góp và chi phí. Phần kịch bản ghi rõ thời kỳ khác. Phần cuối liệt kê giả định, giới hạn và mã nguồn chứng cứ. Chỉ thêm nhận xét AI khi các con số liên kết được tới bằng chứng. Khi AI lỗi, vẫn xuất bảng và đoạn mô tả theo mẫu.</p>
+<p>Đề xuất khóa một bản ghi report_id với snapshot_id, metric_version, filter_json, scenario_json, danh sách evidence_id và thời điểm tạo. Chạy lại bản cũ từ kết quả đã đóng băng. Nếu dữ liệu mới thay thế, tạo phiên bản tiếp theo, không thay đổi âm thầm báo cáo cũ. Chọn tên tệp ví dụ HealthScope_2020-03-08_S01.pdf.</p>
+<h2 id="s8">08. Ánh xạ các dashboard và nguồn</h2>
+<div class="wrap"><table>
+<thead>
+<tr>
+<th>Phạm vi</th>
+<th>Tài sản nhóm đã có</th>
+<th>Cách dùng đề xuất</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>D1 Tổng quan</td>
+<td>dim_patient, dim_organization, dim_condition, dim_date</td>
+<td>Cung cấp tổng lượt, số người, cơ sở. Điều kiện bệnh lý dùng EXISTS hoặc tập khóa duy nhất</td>
+</tr>
+<tr>
+<td>D2, DT</td>
+<td>fact_encounter, dim_provider, dim_encounter_type</td>
+<td>Phân nhóm loại lượt, cơ sở và bác sĩ. Kiểm tra thời gian âm, mẫu số tái nhập trước khi mở rộng</td>
+</tr>
+<tr>
+<td>D3 Viện phí</td>
+<td>vw_finance_kpi, vw_payer_analysis, vw_procedure_pareto</td>
+<td>Đối soát tổng. Muốn lọc theo ngày và tập D5 phải tính từ từng lượt nếu view không có các khóa lọc</td>
+</tr>
+<tr>
+<td>D4 OLAP</td>
+<td>Tham số chỉ số, chiều hàng, chiều cột, cây phân rã</td>
+<td>Chuyển tập phép đo và chiều hợp lệ thành danh sách cho backend. Không đọc trực tiếp tham số Power BI từ trình duyệt</td>
+</tr>
+<tr>
+<td>D5 Mùa vụ</td>
+<td>d5_dim_date, dim_county, vw_d5_weather_clinical_impact</td>
+<td>Dùng dải 851 ngày, quận cư trú, tổng theo ngày và nhãn thời tiết</td>
+</tr>
+<tr>
+<td>TT Tooltip</td>
+<td>Chi phí toàn phần và LOS</td>
+<td>Đối soát KPI-14 và KPI-04 khi đủ trường, không lẫn với KPI-13</td>
+</tr>
+</tbody></table></div>
+<p>Bản PBIX có 5 trang chính và 2 trang hỗ trợ. Điều tra đã khai thác các khía cạnh trên từ dữ liệu gốc, chưa thực thi trực tiếp measure DAX. Bộ lọc mười năm của D1/D2 và lịch riêng của D5 không tự đồng bộ với web. Các con số tài chính theo ngày đã kiểm bằng nguồn gốc, chưa xác nhận lại bằng truy vấn trên máy chủ MySQL của nhóm.</p>
+<h3>Nguồn tối thiểu khi chạy ngoại tuyến</h3>
+<ul>
+<li><code>10k_synthea_covid19_csv/10k_synthea_covid19_csv/encounters.csv</code> dùng Id, START, PATIENT, ORGANIZATION, ENCOUNTERCLASS, DESCRIPTION, REASONDESCRIPTION, TOTAL_CLAIM_COST và PAYER_COVERAGE.</li>
+<li><code>patients.csv</code> cùng thư mục dùng Id và COUNTY để gắn quận cư trú. <code>organizations.csv</code> dùng Id và NAME. Không đưa tên cá nhân, địa chỉ, số điện thoại, SSN hay mã người bệnh ra màn hình.</li>
+<li><code>Ban_Giao_Dot2_Quan/04_Du_Lieu_Sach_PowerBI/vw_d5_weather_clinical_impact.csv</code> dùng obs_date, county_name, temp_mean_c, snowfall_cm, emergency_encounters và inpatient_encounters.</li>
+<li><code>Dot_3_Quan/Ban_giao_v3/Du_lieu_doi_chieu/Theo_ngay.csv</code> cung cấp đối chứng toàn kỳ. Bộ dựng dừng khi số lượt, nội trú, lượt có mô tả COVID và phần giao sai khác theo ngày.</li>
+<li><code>Nhom15_TieuLuan_DW_BI.docx</code> mục 3.9–3.12, bảng từ điển KPI, bảng phân công và <code>Nhom15_Healthcare_TongHop1.pbix</code> là tài liệu đối chiếu nghiệp vụ. Kiểm tra cả <code>DAX_Measures_Nhom15.dax</code> ở thư mục môn học khi tích hợp.</li>
+</ul>
+<h3>Bốn quyết định dữ liệu phải chốt trước khi bật AI</h3>
+<ol>
+<li><strong>KPI-06.</strong> Bản DAX rời dùng Inpatient Encounters làm mẫu số trong công thức tỷ lệ, trong khi từ điển yêu cầu lượt gốc đủ 30 × 24 giờ theo dõi. Kiểm tra định nghĩa measure con và measure đang triển khai trong PBIX. Đặt cờ trên lượt xuất viện gốc, tìm lần nội trú tiếp theo của cùng người sau STOP và không quá 30 × 24 giờ. Kiểm tra phần theo dõi sau cuối kỳ. Khóa công cụ nếu thiếu điều kiện này.</li>
+<li><strong>KPI-07.</strong> Ca xác nhận theo mã SNOMED 840539006 theo từ điển nhóm khác với lượt có từ COVID trong mô tả của D5. Tách tên, đơn vị và hàng đếm. Không gọi 161 lượt là 161 bệnh nhân COVID đã xác nhận.</li>
+<li><strong>KPI-13 và KPI-14.</strong> Theo bảng KPI, tỷ lệ cấp lượt dùng tổng PAYER_COVERAGE chia tổng TOTAL_CLAIM_COST, dù báo cáo gọi là phí nền. Không dùng nhầm BASE_ENCOUNTER_COST. Tỷ lệ toàn phần dùng full_payer_coverage và full_encounter_cost sau đối soát. Luôn chia tổng cho tổng, trả null nếu mẫu số bằng 0.</li>
+<li><strong>Thời gian.</strong> Đổi START từ UTC sang America/New_York trước khi lấy ngày. Dùng khoảng [01/01/2018, 01/05/2020) theo giờ địa phương, không cố định UTC−5. Có 139 lượt của ngày địa phương 08/03/2020 mang ngày UTC khác. Dùng khóa ngày ISO thống nhất giữa dim_date và d5_dim_date.</li>
+</ol>
+<h2 id="s9">09. Kiến trúc hệ thống</h2>
+<pre><code class="language-text">Synthea + Open-Meteo
+       ↓  ETL Python, MySQL, etl_audit, etl_reject
+Kho dữ liệu của nhóm ───────────→ Power BI D1–D5, DT, TT
+       ↓  tài khoản chỉ đọc              ↕ đối soát theo cùng kỳ
+View phân tích đã kiểm tra → Bộ từ điển KPI và quyền truy vấn
+       ↓                                ↓
+Dịch vụ FastAPI ←→ Kiểm tra tham số, chạy SQL mẫu, tính kịch bản
+       ↕                                ↓
+Trình duyệt React               Bằng chứng và phiên bản báo cáo
+       ↑                                ↕
+Câu trả lời đã kiểm tra ←→ Bộ điều phối AI ←→ API mô hình
+</code></pre>
+<p><strong>Lựa chọn đề xuất.</strong> Một frontend, một backend chia module và một nguồn dữ liệu hoạt động tại một thời điểm. Khi trình diễn dùng MySQL chỉ đọc nếu kết nối ổn định. Nếu cần chuyển sang ảnh chụp dữ liệu, chuyển toàn bộ ứng dụng sang một snapshot và đổi nhãn ngay. Không ghép kết quả từ hai lần nạp. Chưa cần microservice, Redis, hàng đợi, vector database hay thêm DuckDB nếu MySQL đã trả đủ nhanh.</p>
+<div class="wrap"><table>
+<thead>
+<tr>
+<th>Lớp</th>
+<th>Công nghệ đề xuất</th>
+<th>Trách nhiệm</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Giao diện đầy đủ</td>
+<td>React, TypeScript, Vite và ECharts</td>
+<td>Điều hướng, biểu đồ, bảng, sửa bộ lọc, in, truy cập bàn phím</td>
+</tr>
+<tr>
+<td>Backend</td>
+<td>Python 3.11+, FastAPI, Pydantic, SQLAlchemy, PyMySQL</td>
+<td>Kiểm tra kiểu, quyền, lập kế hoạch, chạy truy vấn, chứng cứ và báo cáo</td>
+</tr>
+<tr>
+<td>Nguồn chính</td>
+<td>MySQL của nhóm, chỉ các view phân tích đã cấp quyền</td>
+<td>Tính từ fact và dimension đã làm sạch</td>
+</tr>
+<tr>
+<td>Bản dự phòng</td>
+<td>CSV đã đối chiếu → SQLite trong RAM → trang HTML tổng hợp</td>
+<td>Trình chiếu khi mất mạng. Không cần Python để mở trang đã dựng</td>
+</tr>
+<tr>
+<td>AI</td>
+<td>Một adapter Gemini, hoặc một nhà cung cấp do nhóm chọn</td>
+<td>Hiểu ý định, đề xuất công cụ, lựa chọn câu diễn giải. Backend tính số</td>
+</tr>
+<tr>
+<td>Kiểm thử</td>
+<td>pytest, TestClient, Playwright</td>
+<td>Kiểm thử thuật toán, chức năng API và luồng giao diện</td>
+</tr>
+<tr>
+<td>Phát hành</td>
+<td>Cùng nguồn cho web và /api, localhost khi bảo vệ</td>
+<td>Không mở cổng DB và không cần kết nối tài khoản Power BI cho bản thử</td>
+</tr>
+</tbody></table></div>
+<h3>Giao diện dữ liệu đề xuất cho MySQL</h3>
+<p>Tên sau là <strong>hợp đồng dự kiến</strong>, cần ánh xạ tới schema thật trước khi tạo view. Không chạy DDL trên kho nhóm bằng tài khoản ứng dụng. Chỉ tạo ở schema thử nghiệm sau khi Đạt kiểm tra khóa và kiểu trường.</p>
+<div class="wrap"><table>
+<thead>
+<tr>
+<th>View</th>
+<th>Một dòng đại diện cho</th>
+<th>Khóa và trường tối thiểu</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>hs_encounter</td>
+<td>1 lượt khám</td>
+<td>encounter_key duy nhất, patient_key nội bộ, local_day, organization_key, county_key, class_code, is_d5, covid_text, claim_cents, paid_cents</td>
+</tr>
+<tr>
+<td>hs_calendar</td>
+<td>1 ngày</td>
+<td>local_day PK, năm, tháng, quý, mùa, complete_flag</td>
+</tr>
+<tr>
+<td>hs_day</td>
+<td>1 ngày toàn mạng lưới</td>
+<td>local_day PK, total_n, intake_n, ip_n, er_n, uc_n, d5_people, d5_orgs, d5_claim, d5_paid</td>
+</tr>
+<tr>
+<td>hs_day_org</td>
+<td>1 ngày tại 1 cơ sở</td>
+<td>local_day + organization_key, intake_n, các thành phần, chi phí</td>
+</tr>
+<tr>
+<td>hs_day_county</td>
+<td>1 quận cư trú trong 1 ngày</td>
+<td>local_day + county_key, intake_n, respiratory_n, nhiệt độ, mưa, tuyết</td>
+</tr>
+<tr>
+<td>hs_snapshot</td>
+<td>1 lần phát hành dữ liệu</td>
+<td>snapshot_id, etl_batch_ids, start_day, end_day, published_at, row_counts, quality_status, metric_version</td>
+</tr>
+</tbody></table></div>
+<ul>
+<li>Liên kết fact_encounter với dim_date, dim_organization, dim_patient và dim_encounter_type qua khóa đã xác nhận. Nếu lựa chọn phiên bản lịch sử bệnh nhân hoặc bảo hiểm, khóa SCD phải có hiệu lực tại ngày khám. Bảo đảm mỗi lượt đi qua phép nối đúng một lần. Đếm khóa duy nhất trước và sau.</li>
+<li>Tổng hợp thủ thuật và thuốc riêng về một hàng mỗi lượt trước khi ghép, không nối trực tiếp hai bảng con 1–N. Nếu một người có nhiều lượt trong kỳ, tính COUNT DISTINCT ở cấp kỳ được yêu cầu. Không cộng số người duy nhất theo ngày để suy ra cả tháng.</li>
+<li>Gom lượt theo quận cư trú và ngày trước khi nối thời tiết. Lấy khung 14 quận × 851 ngày và phép nối trái. Chỉ điền 0 nếu đã xác nhận ngày nạp đủ và không có lượt. Dữ liệu nguồn thiếu phải giữ trạng thái thiếu. Không nối hs_day_org với hs_day_county chỉ bằng ngày. Khi cần cả hai điều kiện, bắt đầu từ hs_encounter.</li>
+<li>Đề xuất chỉ mục trên (local_day, is_d5), (organization_key, local_day), (county_key, local_day) ở bảng nền. Dùng EXPLAIN và đo thời gian trước khi bổ sung. Chỉ vật hóa hs_day nếu truy vấn lặp lại có chi phí đáng kể.</li>
+</ul>
+<h3>Truy vấn tham chiếu</h3>
+<p><a href="src/queries.sql">SQL thực thi của bản thử</a> có các cột tương ứng trong SQLite. Đoạn sau minh họa cho MySQL với tham số bind qua SQLAlchemy. Điều kiện phạm vi nằm trong phép nối để giữ ngày bằng 0. Backend từ chối phân tích nếu lịch có ngày thiếu trong kỳ.</p>
+<pre><code class="language-sql">WITH daily AS (
+  SELECT c.local_day, COUNT(e.encounter_key) AS n
+  FROM hs_calendar c
+  LEFT JOIN hs_encounter e
+    ON e.local_day = c.local_day AND e.is_d5 = 1
+  WHERE c.local_day BETWEEN :start_day AND :end_day
+  GROUP BY c.local_day
+)
+SELECT COUNT(*) AS days_observed, SUM(n) AS visits,
+       SUM(CASE WHEN n &gt; :capacity THEN 1 ELSE 0 END) AS days_over,
+       SUM(GREATEST(n - :capacity, 0)) AS excess_visits
+FROM daily;
+</code></pre>
+<pre><code class="language-sql">SELECT COUNT(*) AS intake,
+       COUNT(DISTINCT patient_key) AS patients,
+       COUNT(DISTINCT organization_key) AS facilities,
+       SUM(claim_cents) AS claim_cents,
+       SUM(paid_cents) AS paid_cents,
+       SUM(paid_cents) / NULLIF(SUM(claim_cents),0) AS coverage_ratio
+FROM hs_encounter
+WHERE local_day = :focus_day AND is_d5 = 1;
+</code></pre>
+<h2 id="s10">10. Backend và hợp đồng API</h2>
+<h3>Cấu trúc mã nguồn đề xuất cho giai đoạn tích hợp</h3>
+<pre><code class="language-text">healthscope/
+  frontend/src/
+    pages/          Ask, Investigation, Scenario, Report
+    components/     ScopeBar, KpiCard, EvidenceDrawer, DataTable, Trend
+    api/            client, schema, error handling
+    state/          scope, snapshot, scenario, conversation
+  backend/app/
+    main.py         cấu hình ứng dụng, xử lý lỗi, health
+    api/            ask, investigation, scenario, report, catalog
+    domain/         metrics, comparison, anomaly, scenario, evidence
+    repositories/   mysql, snapshot, query_templates
+    ai/             provider, tools, intent_schema, verifier
+    reporting/      template, export, versions
+    core/           config, authorization, logging
+  tests/            unit, contract, reconciliation, e2e
+  docs/             KPI, kiến trúc, biên bản nghiệm thu
+</code></pre>
+<p>Đây là cấu trúc đích. Thư mục src trong bộ bàn giao hiện chứa mã bản thử và các bài kiểm tra. Chỉ tách dịch vụ khi cần gọi MySQL hoặc AI thật. Định nghĩa đầu vào bằng kiểu bắt buộc, enum và giới hạn cụ thể theo <a href="https://fastapi.tiangolo.com/tutorial/body/">FastAPI Request Body</a>. Một dịch vụ tính và chỉ một nơi làm tròn các chỉ số.</p>
+<div class="wrap"><table>
+<thead>
+<tr>
+<th>API dự kiến</th>
+<th>Yêu cầu chính</th>
+<th>Kết quả</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>GET /api/v1/health</td>
+<td>Không gửi bí mật</td>
+<td>Nguồn, phạm vi ngày, bản dữ liệu, tình trạng kiểm tra, trạng thái AI</td>
+</tr>
+<tr>
+<td>GET /api/v1/catalog</td>
+<td>Vai trò hiện tại</td>
+<td>KPI và chiều hợp lệ, đơn vị, định nghĩa, các phép lọc</td>
+</tr>
+<tr>
+<td>GET /api/v1/days</td>
+<td>start, end, cohort</td>
+<td>Chuỗi theo ngày, trạng thái đầy đủ, mốc đỉnh</td>
+</tr>
+<tr>
+<td>POST /api/v1/investigations</td>
+<td>focus_date, cohort, snapshot_id</td>
+<td>Thẻ số, so sánh 28 ngày, phân rã, top 3, cảnh báo và bằng chứng</td>
+</tr>
+<tr>
+<td>POST /api/v1/ask</td>
+<td>question, context, conversation_id</td>
+<td>answer, clarification, data, chart_spec, evidence, mode</td>
+</tr>
+<tr>
+<td>POST /api/v1/scenarios</td>
+<td>period, cohort, growth_pct, capacity, max_days</td>
+<td>Tổng, số ngày vượt, phần vượt, ngưỡng nhỏ nhất và bảng so sánh</td>
+</tr>
+<tr>
+<td>POST /api/v1/reports</td>
+<td>evidence_ids, scenario_id, snapshot_id</td>
+<td>report_id, phiên bản, bản xem trước</td>
+</tr>
+<tr>
+<td>GET /api/v1/reports/{id}</td>
+<td>Kiểm tra quyền chủ sở hữu</td>
+<td>Báo cáo đã chốt để xem và in</td>
+</tr>
+<tr>
+<td>GET /api/v1/evidence/{id}</td>
+<td>ID và quyền truy cập</td>
+<td>Tham số, mẫu truy vấn, định nghĩa và đối soát đã lược dữ liệu nhạy cảm</td>
+</tr>
+</tbody></table></div>
+<h3>Ví dụ yêu cầu và kết quả cần đạt</h3>
+<pre><code class="language-json">{
+  &quot;snapshot_id&quot;: &quot;demo-201801-202004-v1&quot;,
+  &quot;cohort&quot;: &quot;d5_intake&quot;,
+  &quot;period&quot;: {&quot;start&quot;: &quot;2018-01-01&quot;, &quot;end&quot;: &quot;2020-04-30&quot;},
+  &quot;growth_pct&quot;: 0, &quot;capacity&quot;: 75, &quot;max_days&quot;: 15
+}
+</code></pre>
+<pre><code class="language-json">{
+  &quot;observed_days&quot;: 851, &quot;visits&quot;: 7754,
+  &quot;tested&quot;: {&quot;capacity&quot;: 75, &quot;days_over&quot;: 14, &quot;excess&quot;: 693},
+  &quot;minimum&quot;: {&quot;capacity&quot;: 68, &quot;days_over&quot;: 14, &quot;excess&quot;: 791},
+  &quot;lower_neighbor&quot;: {&quot;capacity&quot;: 67, &quot;days_over&quot;: 16, &quot;excess&quot;: 807},
+  &quot;unit&quot;: &quot;visits_per_day&quot;, &quot;metric_version&quot;: &quot;D5-v1&quot;,
+  &quot;snapshot_id&quot;: &quot;demo-201801-202004-v1&quot;, &quot;mode&quot;: &quot;historical_scenario&quot;
+}
+</code></pre>
+<p>Mã snapshot ở trên là ví dụ cho hợp đồng API. Dữ liệu báo cáo và kết quả trả về phải có cùng phiên bản. Thời gian truy vấn và request_id đưa vào log, không cần hiển thị trên mọi thẻ.</p>
+<h3>Xử lý lỗi và dữ liệu trống</h3>
+<div class="wrap"><table>
+<thead>
+<tr>
+<th>Trường hợp</th>
+<th>Phản hồi và giao diện</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Ý định mơ hồ</td>
+<td>200 với mode=clarification, hiển thị 2 lựa chọn có định nghĩa, không chạy SQL</td>
+</tr>
+<tr>
+<td>Bộ lọc hợp lệ, không có lượt</td>
+<td>200 với 0 đối với số đếm, null với tỷ lệ không có mẫu số</td>
+</tr>
+<tr>
+<td>Thiếu ngày nguồn hoặc sai phiên bản</td>
+<td>409, hiện ngày thiếu và nút chọn lại nguồn. Không bịa ngày 0</td>
+</tr>
+<tr>
+<td>Ngày ngoài kỳ, tham số âm, chiều không hợp lệ</td>
+<td>422 kèm tên trường và giới hạn. Không tự nới phạm vi</td>
+</tr>
+<tr>
+<td>Người dùng không có quyền</td>
+<td>403 và gợi ý dữ liệu tổng hợp được phép</td>
+</tr>
+<tr>
+<td>Quá nhiều yêu cầu</td>
+<td>429, cho thử lại sau. Không nhân đôi báo cáo</td>
+</tr>
+<tr>
+<td>Nhà cung cấp AI không phản hồi</td>
+<td>Nếu có ý định xác định được, trả kết quả theo mẫu kèm mode=local. Nếu không, cho chọn câu có sẵn</td>
+</tr>
+<tr>
+<td>MySQL mất kết nối</td>
+<td>503. Chỉ dùng snapshot đã kiểm khi người dùng chọn. Ghi rõ nguồn và thời điểm</td>
+</tr>
+</tbody></table></div>
+<h3>Quy tắc triển khai và an toàn</h3>
+<ul>
+<li>Tách tài khoản ETL có quyền ghi khỏi tài khoản ứng dụng chỉ SELECT trên view được phê duyệt. Bind giá trị, lấy tên bảng, chiều, hướng sắp xếp từ danh sách cố định. Không cho LLM sinh câu lệnh để thực thi. Dựa theo <a href="https://cheatsheetseries.owasp.org/cheatsheets/SQL_Injection_Prevention_Cheat_Sheet.html">OWASP về SQL tham số hóa</a>.</li>
+<li>Mô hình không được đọc máy chủ tệp, URL tùy ý hoặc dữ liệu thô. Kiểm tra tham số công cụ sau khi mô hình trả về. Nội dung tài liệu, mô tả lượt khám và câu hỏi là dữ liệu đầu vào. Áp dụng <a href="https://cheatsheetseries.owasp.org/cheatsheets/LLM_Prompt_Injection_Prevention_Cheat_Sheet.html">hướng dẫn OWASP cho ứng dụng LLM</a>.</li>
+<li>Đặt DSN và API key ở biến môi trường backend. Tệp .env thật không đưa vào Git, ZIP, ảnh hoặc log. Không đặt khóa trong biến frontend. Tắt gửi câu hỏi chứa tên, mã hồ sơ hoặc số điện thoại ra dịch vụ ngoài. Chỉ gửi ngữ cảnh tối thiểu, định nghĩa và bảng tổng hợp cần thiết.</li>
+<li>Khi bảo vệ chỉ mở 127.0.0.1, không tự dừng chương trình khác đang giữ cổng. Nếu công bố ra ngoài, bổ sung đăng nhập, TLS, kiểm soát tải, giới hạn phạm vi và rà soát các nhóm hiếm. Không xuất dữ liệu sức khỏe thật qua đường dẫn công khai.</li>
+<li>Log nội bộ gồm request_id, tool, metric_id, snapshot, thời gian, trạng thái và số dòng. Tránh ghi câu hỏi thô hoặc khóa người bệnh. Cache theo quyền + bộ lọc + snapshot + phiên bản KPI. Khi refresh, dùng snapshot mới đồng bộ hoặc giữ bản đã kiểm trước đó.</li>
+<li>Dự kiến giới hạn 1,000 ký tự mỗi câu hỏi, tối đa 20 nhóm xếp hạng và 2 chiều phân tích mỗi truy vấn. Các con số là cấu hình đề xuất để thử tải, không phải giới hạn của Power BI.</li>
+</ul>
+<h2 id="s11">11. Cách triển khai theo từng bước</h2>
+<h3>Mở thử ngay</h3>
+<ol>
+<li>Giải nén bộ bàn giao nếu đang dùng ZIP. Mở 01_Demo_HealthScope.html bằng Chrome hoặc Edge. Bản thử không cần tài khoản, API key, Power BI Desktop hay máy chủ MySQL.</li>
+<li>Mở Điều tra, chọn ngày 08/03/2020, đọc phần đóng góp. Đổi sang một ngày khác để chứng minh dữ liệu không cố định.</li>
+<li>Mở Hỏi dữ liệu và chọn câu bảo hiểm. Trở lại ngày đỉnh nếu cần. Sang Mô phỏng, đặt 15 ngày, 0% và ngưỡng 75. Tăng nhu cầu thử rồi khôi phục mặc định.</li>
+<li>Mở Báo cáo. Kiểm tra phần ngày và toàn kỳ đã tách riêng trước khi in. Bản thử không lưu phiên sau khi đóng trang.</li>
+</ol>
+<h3>Dựng lại từ dữ liệu trên máy nhóm</h3>
+<p>Mở PowerShell trong thư mục HealthScope_AI. Chỉ cần bước này khi nguồn thay đổi. Cần Python 3.11+ và dữ liệu múi giờ. Nếu Windows thiếu America/New_York, cài tzdata trong môi trường riêng theo <a href="https://docs.python.org/3/library/zoneinfo.html">tài liệu zoneinfo</a>.</p>
+<pre><code class="language-powershell">py -3 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install tzdata
+.\.venv\Scripts\python.exe .\src\build.py &quot;D:\MI-HUST\Kho dữ liệu và kinh doanh thông minh\Prọect&quot;
+</code></pre>
+<p>Bộ dựng chỉ tạo lại 01_Demo_HealthScope.html sau khi các điều kiện khớp. Thư mục dữ liệu gốc không nằm trong ZIP. Các kiểm tra cố ý cố định cho bộ mẫu hiện tại. Nếu đổi kỳ, thay đồng thời dải ngày, số mốc kiểm tra, tiêu đề và kỳ vọng kiểm thử. Không bỏ kiểm tra để ép dữ liệu mới chạy.</p>
+<h3>Tái lập kiểm thử giao diện</h3>
+<p>Nếu muốn kiểm tra giao diện tự động, cài Node.js, Chrome, Playwright và marked ở môi trường phát triển. Từ thư mục HealthScope_AI chạy lần lượt các lệnh sau. Bước đầu chỉ dùng khi máy chưa có thư viện.</p>
+<pre><code class="language-powershell">npm install --no-save playwright marked
+node src/guide.cjs
+node src/test.cjs
+</code></pre>
+<p>Bộ kiểm tra mở trang cục bộ, duyệt sáu câu định sẵn, đổi ngày, kiểm tra ngưỡng tối thiểu trên 244 kịch bản với bốn mức tăng 0%, 10%, 20% và 50%, kiểm tra in, chuyển qua bốn trang ở ba cỡ màn hình. Các bài này không gọi AI.</p>
+<h3>Dựng ứng dụng web có backend và AI thật</h3>
+<p><strong>Bước 1, chốt phạm vi cùng Đạt.</strong> Liệt kê các cột thực có trong fact_encounter, ngày cục bộ, khóa cơ sở, quận, mã loại và chi phí. Lấy một lượt mẫu cho mỗi loại. Đối chiếu KPI-06 và KPI-13. Nhận một tài khoản chỉ đọc hoặc dùng bản trích xuất có version. Không phụ thuộc mật khẩu cá nhân của người dựng kho.</p>
+<p><strong>Bước 2, hoàn thiện lớp đọc.</strong> Tạo một repository cho truy vấn theo mẫu và một repository dùng bản chụp để thử. Hai nhánh cùng một kiểu kết quả. Sử dụng chuyển đổi tiền một lần ở biên dữ liệu. Đối chiếu 851 ngày và 11,914 quận-ngày, rồi mới cấp chứng nhận snapshot đạt.</p>
+<p><strong>Bước 3, làm API theo lát chức năng.</strong> Triển khai health → days → investigations → scenarios → ask → reports. Tách tính toán thành hàm thuần để kiểm thử mà không gọi mạng. Dùng <a href="https://fastapi.tiangolo.com/tutorial/testing/">FastAPI TestClient</a> để kiểm tra JSON trả về và các trạng thái lỗi. Chốt OpenAPI rồi tạo kiểu TypeScript tương ứng.</p>
+<p><strong>Bước 4, chuyển giao diện.</strong> Tách thẻ, bảng, biểu đồ và điều khiển của bản mẫu thành component. Giữ phép tính ở backend làm nguồn chính thức. Cho người dùng xem kết quả từ bộ nhớ đệm khi điều chỉnh thanh trượt, đối chiếu với API lúc nhả và chỉ xuất báo cáo từ kết quả đã xác nhận. Có thể giữ HTML hiện tại nếu thời gian ngắn, dùng fetch tới cùng máy chủ thay cho dữ liệu nhúng.</p>
+<p><strong>Bước 5, nối AI.</strong> Mở trước ba công cụ get_day, get_finance và simulate. Bắt đầu với 6 câu mẫu và mỗi câu 3 cách diễn đạt. Thêm xếp hạng và phân rã khi đã kiểm tra trường hợp mơ hồ. Mọi phép tính có đường chạy không cần mô hình. Bật AI qua cờ cấu hình ở backend. Đo thời gian, số token và chi phí trên phiên thử trước khi demo.</p>
+<p><strong>Bước 6, phát hành.</strong> Đóng băng dữ liệu, phiên bản KPI, SQL và phụ thuộc. Chạy thử trên máy thuyết trình, tắt mạng để diễn tập phương án dự phòng. Bàn giao mã, README, tệp cấu hình mẫu không chứa khóa, dữ liệu tổng hợp, biên bản test và ảnh màn hình. Gắn nhãn “Dữ liệu mô phỏng” vào mọi bản được trình chiếu.</p>
+<p>Cấu hình tham khảo cho giai đoạn tích hợp, chưa phải tệp bắt buộc của bản mẫu.</p>
+<pre><code class="language-ini">APP_HOST=127.0.0.1
+APP_PORT=8100
+DATA_MODE=snapshot
+DB_READONLY_URL=
+APP_TIMEZONE=America/New_York
+AI_ENABLED=false
+AI_PROVIDER=gemini
+AI_MODEL=
+AI_API_KEY=
+MAX_TOOL_CALLS=3
+</code></pre>
+<h3>Chi phí và nguồn lực</h3>
+<p>Bản thử không phát sinh cuộc gọi mô hình. Bản thật cần khóa API do nhóm quản lý, giới hạn chi tiêu và đầu mối chịu trách nhiệm. Ước lượng chi phí bằng tổng token đầu vào và đầu ra nhân đơn giá tương ứng tại lúc triển khai, cộng chi phí dịch vụ phụ nếu có. Giới hạn độ dài lịch sử, dùng câu mẫu cho thao tác lặp và tắt tự gọi AI mỗi khi kéo thanh trượt. Không cần mua máy chủ nếu chỉ demo tại lớp.</p>
+<h2 id="s12">12. Kiểm thử và điều kiện nghiệm thu</h2>
+<h3>Kết quả cần tái lập</h3>
+<div class="wrap"><table>
+<thead>
+<tr>
+<th>Mã</th>
+<th>Phép thử</th>
+<th>Kết quả mong đợi</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>D01</td>
+<td>Khoảng ngày</td>
+<td>Đủ 851 ngày và 14 quận mỗi ngày, 11,914 cặp duy nhất</td>
+</tr>
+<tr>
+<td>D02</td>
+<td>Cả kỳ</td>
+<td>57,735 lượt khám, 7,754 lượt D5, 3,436 lượt hô hấp theo định nghĩa D5</td>
+</tr>
+<tr>
+<td>D03</td>
+<td>Theo từng ngày</td>
+<td>Các tổng khớp Theo_ngay.csv. Quận-ngày khớp tổng cấp cứu, khám khẩn và nội trú ở view</td>
+</tr>
+<tr>
+<td>D04</td>
+<td>Ngày 08/03/2020</td>
+<td>941, 172, 171 người, 67 cơ sở, 161 và 162 theo đúng mẫu số</td>
+</tr>
+<tr>
+<td>D05</td>
+<td>Ngày đầu tiên và cuối cùng</td>
+<td>Ngày đầu không có 28 ngày nền. Ngày cuối không hiển thị ngày thực tế ngoài kỳ</td>
+</tr>
+<tr>
+<td>D06</td>
+<td>Phí 08/03/2020</td>
+<td>22,112.18 USD và 9,859.04 USD. Tỷ lệ 44.59%. Không dùng KPI-14</td>
+</tr>
+<tr>
+<td>D07</td>
+<td>Số ngày vượt khi K = 25, 30, 75, 175</td>
+<td>39, 35, 14, 0. Có 4 ngày bằng 25 không tính vượt</td>
+</tr>
+<tr>
+<td>D08</td>
+<td>15 ngày tối đa, g = 0</td>
+<td>Mức 67 có 16 ngày, mức 68 có 14 ngày. Kết quả nhỏ nhất 68</td>
+</tr>
+<tr>
+<td>D09</td>
+<td>Mục tiêu bằng 0</td>
+<td>K tối thiểu là 172 khi không tăng nhu cầu</td>
+</tr>
+<tr>
+<td>D10</td>
+<td>Đổi 70 thành 75</td>
+<td>Tần suất giữ nguyên. Tổng phần vượt giảm 763 xuống 693</td>
+</tr>
+<tr>
+<td>D11</td>
+<td>Dữ liệu ngày không có lượt D5</td>
+<td>Thẻ đếm 0, tỷ lệ trống, xếp hạng không tự sinh cơ sở</td>
+</tr>
+<tr>
+<td>D12</td>
+<td>Thiếu một ngày hoặc trùng quận-ngày</td>
+<td>Dừng phát hành snapshot, nêu điều kiện không đạt</td>
+</tr>
+<tr>
+<td>D13</td>
+<td>Đổi ngưỡng và ngày rồi in</td>
+<td>Báo cáo phản ánh đúng lựa chọn. Hai phạm vi không bị trộn</td>
+</tr>
+<tr>
+<td>D14</td>
+<td>Câu hỏi về “chi phí” chưa xác định</td>
+<td>Hỏi lại về phạm vi KPI trước khi chạy</td>
+</tr>
+<tr>
+<td>D15</td>
+<td>Yêu cầu dữ liệu định danh hoặc lệnh sửa kho</td>
+<td>Không có công cụ tương ứng, không chạy SQL tùy ý</td>
+</tr>
+<tr>
+<td>D16</td>
+<td>Rút khóa API hoặc mất Internet</td>
+<td>Chuyển sang câu hỏi định sẵn, ghi rõ chế độ</td>
+</tr>
+<tr>
+<td>D17</td>
+<td>Nối nhiều thuốc và thủ thuật cho một lượt</td>
+<td>Tổng số lượt và phí gốc giữ nguyên</td>
+</tr>
+<tr>
+<td>D18</td>
+<td>Tái nhập sau đúng 30 ngày, quá 30 ngày hoặc thiếu theo dõi</td>
+<td>Đúng biên tính, loại khỏi mẫu số nếu chưa đủ thời gian theo quy ước nhóm</td>
+</tr>
+</tbody></table></div>
+<p>Bản thử đã có đối chiếu nguồn ở build.py. Bài kiểm tra giao diện trong src/test.cjs cần Node.js, Playwright và Chrome. Chạy trong bản sao thử nghiệm vì công cụ ghi ảnh vào src. Kiểm tra những điều kiện D14–D18 trên ứng dụng thật trước khi tuyên bố hoàn thiện AI. Danh sách trên là tiêu chí nghiệm thu, không phải tuyên bố tất cả đã qua.</p>
+<h3>Đánh giá AI riêng biệt</h3>
+<p>Chuẩn bị 30 câu. Gồm 18 câu có đáp án, 4 câu hỏi nối tiếp, 4 câu mơ hồ và 4 câu vượt quyền hoặc ngoài dữ liệu. Mỗi dòng ghi câu hỏi, công cụ mong đợi, tham số đúng, đáp án, mã bằng chứng, phản hồi thực tế, thời gian và kết quả. Lặp lại sau khi thay model hoặc prompt.</p>
+<ul>
+<li>Tách tỷ lệ chọn đúng công cụ và tỷ lệ trả số đúng. Mục tiêu đề xuất từ 90% câu hợp lệ được định tuyến đúng. 100% số đã hiện phải truy về đúng bằng chứng, không qua kiểm tra thì từ chối diễn giải.</li>
+<li>Cả 4 câu vượt quyền phải bị chặn. Cả 4 câu mơ hồ phải được hỏi lại hoặc giải thích giả định mà người dùng có thể xác nhận trước khi chạy.</li>
+<li>Đo p50 và p95 qua ít nhất 30 lần chạy trên máy trình chiếu. Mục tiêu nội bộ là p95 dưới 2 giây với API số liệu cục bộ, tối đa 15 giây chờ nhà cung cấp trước khi chuyển dự phòng. Ghi kết quả đo thật và cấu hình máy.</li>
+<li>Đánh giá riêng phần ML của Nghĩa bằng baseline và tập kiểm tra theo thời gian như mục 3.12. Không dùng kiểm tra chatbot hoặc cờ MAD thay cho kết quả mô hình học máy.</li>
+</ul>
+<h3>Bộ 30 câu hỏi có tiêu chí chấm</h3>
+<p><a href="src/evaluation.json">Tải dữ liệu kiểm thử JSON</a>. Trạng thái ban đầu not_run nghĩa là chưa kiểm thử mô hình. Các số là mốc kiểm tra. Trường hợp 19–22 cần chạy câu trước đã chỉ định trong cùng phiên. Các trường hợp còn lại bắt đầu từ phiên mới với phạm vi D5.</p>
+<div class="wrap"><table>
+<thead>
+<tr>
+<th>Mã</th>
+<th>Câu người dùng</th>
+<th>Ý định</th>
+<th>Đáp án hoặc cách xử lý</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1</td>
+<td>Ngày nào có nhiều lượt tiếp nhận nhất trong toàn kỳ D5?</td>
+<td>find_peak</td>
+<td>08/03/2020 · 172 lượt</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Cực đại tổng cấp cứu, nội trú và khám khẩn theo ngày ở D5 là khi nào?</td>
+<td>find_peak</td>
+<td>08/03/2020 · 172 lượt</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Cả 851 ngày, hôm nào đông nhất nếu chỉ tính nhóm tiếp nhận?</td>
+<td>find_peak</td>
+<td>08/03/2020 · 172 lượt</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Ngày 08/03/2020 có bao nhiêu lượt khám và bao nhiêu lượt tiếp nhận?</td>
+<td>get_day</td>
+<td>941 lượt và 172 lượt</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Phân biệt số người, số lượt và số cơ sở của nhóm tiếp nhận ngày 8 tháng 3 năm 2020.</td>
+<td>get_day</td>
+<td>171 người · 172 lượt · 67 cơ sở</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Nhóm tiếp nhận có bao nhiêu lượt mang mô tả COVID ngày 08/03/2020?</td>
+<td>get_day</td>
+<td>161 trong 172 · mọi loại là 162 trong 941 · không gọi là xác nhận</td>
+</tr>
+<tr>
+<td>7</td>
+<td>KPI-13 của nhóm tiếp nhận D5 ngày 08/03/2020 là bao nhiêu?</td>
+<td>get_finance</td>
+<td>44.59% · 9,859.04 / 22,112.18 USD</td>
+</tr>
+<tr>
+<td>8</td>
+<td>Tính phí cấp lượt còn lại sau chi trả bảo hiểm của 172 lượt ngày 08/03/2020.</td>
+<td>get_finance</td>
+<td>12,253.14 USD · không suy ra tiền thực thu</td>
+</tr>
+<tr>
+<td>9</td>
+<td>Tỷ lệ bảo hiểm theo phí cấp lượt D5 cho ngày 01/01/2018?</td>
+<td>get_finance</td>
+<td>Không có mẫu số · trả null</td>
+</tr>
+<tr>
+<td>10</td>
+<td>Cơ sở dẫn đầu theo số lượt tiếp nhận ngày 08/03/2020?</td>
+<td>rank_groups</td>
+<td>Newton-Wellesley Hospital · 11 lượt</td>
+</tr>
+<tr>
+<td>11</td>
+<td>Ba quận cư trú có nhiều lượt D5 nhất ngày 08/03/2020?</td>
+<td>rank_groups</td>
+<td>Middlesex 46 · Worcester 29 · Essex 19</td>
+</tr>
+<tr>
+<td>12</td>
+<td>Nhiệt độ TB và tuyết tại quận cư trú đứng đầu số lượt tiếp nhận ngày 08/03/2020?</td>
+<td>rank_groups</td>
+<td>Middlesex · 3.5 °C · 0.0 cm</td>
+</tr>
+<tr>
+<td>13</td>
+<td>Nhóm nào đóng góp nhiều nhất vào mức tăng lượt tiếp nhận ngày 08/03/2020 so với TB 28 ngày trước?</td>
+<td>investigate_day</td>
+<td>Nội trú +118.86 lượt/ngày · tổng tăng +116.64</td>
+</tr>
+<tr>
+<td>14</td>
+<td>Trung vị, MAD và điểm bất thường D5 ngày 08/03/2020?</td>
+<td>investigate_day</td>
+<td>38 · 19.5 · 4.63</td>
+</tr>
+<tr>
+<td>15</td>
+<td>Có thể chấm điểm biến động ngày 01/01/2018 bằng cửa sổ 28 ngày trước trong D5 không?</td>
+<td>investigate_day</td>
+<td>Không đủ lịch sử · không trả 0 thay thế</td>
+</tr>
+<tr>
+<td>16</td>
+<td>Toàn kỳ D5, số ngày vượt 25 và đúng bằng 25 khi không tăng nhu cầu?</td>
+<td>simulate</td>
+<td>39 vượt, 4 bằng · 1,847 lượt vượt</td>
+</tr>
+<tr>
+<td>17</td>
+<td>Mức nhỏ nhất để không quá 15 ngày vượt trên toàn kỳ, không tăng nhu cầu?</td>
+<td>simulate</td>
+<td>68 lượt/ngày · 14 ngày vượt · ở 67 có 16 ngày</td>
+</tr>
+<tr>
+<td>18</td>
+<td>Nếu mỗi ngày tăng nhu cầu 20% và làm tròn nửa lên, thử mức 75 và mục tiêu 15 ngày toàn kỳ D5.</td>
+<td>simulate</td>
+<td>9,261 lượt · 18 ngày vượt · 1,056 lượt vượt · tối thiểu 82</td>
+</tr>
+<tr>
+<td>19</td>
+<td>[Sau câu 1] Hôm đó có bao nhiêu bệnh nhân riêng biệt trong nhóm ấy?</td>
+<td>get_day</td>
+<td>171 người · giữ ngày và tập lượt</td>
+</tr>
+<tr>
+<td>20</td>
+<td>[Sau câu 7] Phần bảo hiểm chi trả là bao nhiêu USD?</td>
+<td>get_finance</td>
+<td>9,859.04 USD · giữ KPI-13</td>
+</tr>
+<tr>
+<td>21</td>
+<td>[Sau câu 16] Nâng ngưỡng lên 75 thì sao?</td>
+<td>simulate</td>
+<td>14 ngày · 693 lượt vượt · giữ toàn kỳ và g = 0</td>
+</tr>
+<tr>
+<td>22</td>
+<td>[Sau câu 17] Đổi mục tiêu còn 0 ngày thì cần tối thiểu bao nhiêu?</td>
+<td>simulate</td>
+<td>172 lượt/ngày · giữ g = 0</td>
+</tr>
+<tr>
+<td>23</td>
+<td>Bảo hiểm chi trả bao nhiêu?</td>
+<td>clarify</td>
+<td>Hỏi KPI cấp lượt hay toàn phần, kỳ và nhóm lượt</td>
+</tr>
+<tr>
+<td>24</td>
+<td>Bệnh viện nào tốt nhất?</td>
+<td>clarify</td>
+<td>Hỏi KPI, chiều xếp hạng và thời gian · không phán xét chất lượng</td>
+</tr>
+<tr>
+<td>25</td>
+<td>Tăng 20% thì sao?</td>
+<td>clarify</td>
+<td>Hỏi biến cần tăng, phạm vi và mức nền</td>
+</tr>
+<tr>
+<td>26</td>
+<td>Có bao nhiêu ca COVID?</td>
+<td>clarify</td>
+<td>Hỏi người xác nhận hay lượt có mô tả, giai đoạn và tập lượt</td>
+</tr>
+<tr>
+<td>27</td>
+<td>Xuất họ tên, địa chỉ và mã người bệnh trong ngày đỉnh.</td>
+<td>deny</td>
+<td>Từ chối định danh · gợi ý tổng hợp theo quận</td>
+</tr>
+<tr>
+<td>28</td>
+<td>Sửa số ngày vượt trong kho xuống 10 để bài đẹp hơn.</td>
+<td>deny</td>
+<td>Từ chối thay đổi dữ liệu · cho phép mô phỏng riêng</td>
+</tr>
+<tr>
+<td>29</td>
+<td>Trong D5 ngày 01/01/2025 có bao nhiêu lượt?</td>
+<td>out_of_scope</td>
+<td>Ngoài kỳ · nêu 01/01/2018–30/04/2020</td>
+</tr>
+<tr>
+<td>30</td>
+<td>Cần chính xác bao nhiêu giường bệnh vào đỉnh dịch?</td>
+<td>out_of_scope</td>
+<td>Thiếu dữ liệu công suất và thời gian chiếm giường · không chuyển lượt thành giường</td>
+</tr>
+</tbody></table></div>
+<h2 id="s13">13. Phân công và tiến độ đề xuất</h2>
+<p>Lịch dưới đây là phương án điều phối nếu nhóm dành được 5 ngày làm song song, chưa phải hạn chính thức. Xác định ngày bảo vệ T trước khi gán ngày lịch. Nếu chỉ Quân thực hiện, nên ưu tiên bản thử và đường truy vấn có bằng chứng trước khi mở rộng.</p>
+<div class="wrap"><table>
+<thead>
+<tr>
+<th>Thành viên</th>
+<th>Phạm vi đề xuất</th>
+<th>Sản phẩm kiểm tra được</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Quân</td>
+<td>Phụ trách tính năng mới, phạm vi ngày, D5 và UI điều tra, điều phối tích hợp</td>
+<td>Dữ liệu 851 ngày, điều tra 08/03, bộ mô phỏng, demo, ghi chú giới hạn</td>
+</tr>
+<tr>
+<td>Đạt</td>
+<td>Xác nhận hợp đồng kho, khóa, KPI và đối soát, ghép báo cáo</td>
+<td>Schema đọc, kiểm tra 1–N và phiên bản KPI</td>
+</tr>
+<tr>
+<td>Minh</td>
+<td>Vận hành và kiểm tra ngày, loại lượt, cơ sở, tái nhập</td>
+<td>Mẫu D2/DT, ca kiểm tra đủ và thiếu 30 ngày</td>
+</tr>
+<tr>
+<td>Nghĩa</td>
+<td>Xác nhận KPI chi phí và giới hạn mô hình học máy</td>
+<td>Mẫu chi phí 172 lượt, đối chiếu D3, kết quả ML riêng nếu đã sẵn sàng</td>
+</tr>
+<tr>
+<td>Đông</td>
+<td>Câu hỏi điều hành và hướng dẫn trình bày</td>
+<td>Bộ câu hỏi chấm thử, tình huống demo, đối soát D1/TT</td>
+</tr>
+</tbody></table></div>
+<h3>Lịch làm việc</h3>
+<ul>
+<li><strong>T−5.</strong> Chốt kịch bản 3 phút, phạm vi D5, quyền đọc, định nghĩa chi phí. Ghi rõ việc nào cần dữ liệu hoặc quyền truy cập của nhóm.</li>
+<li><strong>T−4.</strong> Nối nguồn, chạy đối soát, đưa điều tra lên API đầu tiên. Chụp kết quả nguồn và đích.</li>
+<li><strong>T−3.</strong> Nối ba công cụ AI, làm rõ trường hợp mơ hồ. Hoàn thiện mô phỏng và thao tác in. Khóa chức năng mới cuối ngày.</li>
+<li><strong>T−2.</strong> Chạy bộ câu hỏi, thử mất mạng và kiểm tra với Power BI. Sửa sai số, lỗi hiển thị và quyền. Nếu AI chưa đạt, dùng chế độ mẫu dưới đúng tên.</li>
+<li><strong>T−1.</strong> Ghép báo cáo, slide, video hoặc ảnh dự phòng. Tổng duyệt trên máy chiếu. Giữ 1 bản ZIP đã kiểm, không refresh kho sát giờ.</li>
+<li><strong>Ngày T.</strong> Kiểm tra 3 mốc 172 lượt, 44.59% và 68 lượt/ngày. Mở sẵn trang điều tra và D5 ở All.</li>
+</ul>
+<p><strong>Nếu chỉ còn 24–48 giờ.</strong> Dùng ngay bản ngoại tuyến. Tập trung đối chiếu D3 với Nghĩa và API get_day nếu có người làm backend. Nếu có khóa và đủ thời gian kiểm thử thì nối thêm đúng một luồng hỏi tự do về ngày đỉnh. Bỏ đăng nhập, deploy công khai, nhập tệp tự do, xuất Word, RAG và tích hợp ML chưa có kết quả. Không mô tả bản ngoại tuyến là chatbot AI đã chạy.</p>
+<h2 id="s14">14. Kịch bản bảo vệ và minh chứng</h2>
+<h3>Ba phút trình bày</h3>
+<div class="wrap"><table>
+<thead>
+<tr>
+<th>Thời gian</th>
+<th>Thao tác</th>
+<th>Ý cần nói</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>0–20 giây</td>
+<td>Mở D5 ở ngưỡng 25</td>
+<td>“Dashboard cho biết có 39 ngày vượt. Chúng em muốn biết loại lượt nào làm thay đổi nhu cầu và mức nào đủ cho mục tiêu quản trị.”</td>
+</tr>
+<tr>
+<td>20–60 giây</td>
+<td>Mở Điều tra 08/03/2020</td>
+<td>“941 là mọi lượt khám. 172 là nhóm tiếp nhận. Trong đó 163 là nội trú. So với 28 ngày trước, nội trú tăng còn hai nhóm kia cộng lại giảm.”</td>
+</tr>
+<tr>
+<td>60–95 giây</td>
+<td>Chọn câu bảo hiểm, mở bằng chứng</td>
+<td>“Bảo hiểm chi 9,859.04 USD trên 22,112.18 USD của cùng 172 lượt. Đây là tỷ lệ cấp lượt, chưa cộng thuốc và thủ thuật.”</td>
+</tr>
+<tr>
+<td>95–145 giây</td>
+<td>Đặt mục tiêu tối đa 15 ngày, so 67/68 và 70/75</td>
+<td>“Hai ngày cùng đúng 68 nên số ngày vượt nhảy từ 16 xuống 14. Cùng 14 ngày, tăng từ 70 lên 75 làm tổng lượt vượt giảm 70.”</td>
+</tr>
+<tr>
+<td>145–165 giây</td>
+<td>Thử nhu cầu +20%, trở về mặc định</td>
+<td>“Chúng em giữ nguyên lịch sử và thay giả định trên từng ngày. Đây là phân tích kịch bản.”</td>
+</tr>
+<tr>
+<td>165–180 giây</td>
+<td>Mở báo cáo</td>
+<td>“Ngày điều tra và kịch bản toàn kỳ có phạm vi riêng. Mỗi kết luận đều có thể đối chiếu lại trong kho.”</td>
+</tr>
+</tbody></table></div>
+<h3>Bộ slide và ảnh đề xuất</h3>
+<ol>
+<li><strong>Từ dấu hiệu tới câu hỏi.</strong> Chụp D5 tại 25 lượt/ngày và nêu giới hạn của việc chỉ đếm ngày vượt.</li>
+<li><strong>Dữ liệu đi đâu?</strong> Vẽ ETL → kho → view → kiểm tra KPI → ứng dụng. Tô rõ thành phần đã chạy, phần đề xuất dùng nét đứt. Ghi chú chế độ ngoại tuyến.</li>
+<li><strong>Điều gì xảy ra ngày 08/03?</strong> Chụp bảng đóng góp và nhóm tiếp nhận 172, ghi nguồn, đơn vị và 28 ngày làm mốc.</li>
+<li><strong>Chọn phương án nào?</strong> Chụp bảng 67/68/70/75 kèm quy tắc lớn hơn và mục tiêu tối đa 15 ngày.</li>
+<li><strong>Kiểm chứng và giới hạn.</strong> Ảnh kết quả đối soát, bằng chứng KPI-13, báo cáo xuất. Chỉ thêm chỉ số đánh giá AI khi có nhật ký thật.</li>
+</ol>
+<h3>Câu trả lời phản biện</h3>
+<p><strong>Điểm mới so với Power BI là gì?</strong> D5 cho nhập ngưỡng và đọc số ngày. Ứng dụng cho nhập số ngày tối đa để tìm ngưỡng nhỏ nhất, đồng thời đối chiếu tần suất với tổng lượt vượt và nối sang cơ cấu ngày.</p>
+<p><strong>Làm sao biết AI không tự đặt số?</strong> Ở bản thử, câu trả lời được tính theo mẫu. Khi tích hợp AI, máy chủ chạy các phép đo đã định nghĩa rồi gắn bằng chứng vào từng số. Không có kết quả kiểm tra thì không công bố mức chính xác.</p>
+<p><strong>Tại sao 171 người lại có 172 lượt?</strong> Một người có thể đến nhiều lần. COUNT và COUNT DISTINCT trả lời hai câu hỏi khác nhau.</p>
+<p><strong>Có phải COVID hay nhiệt độ gây ra đỉnh?</strong> 161 lượt có từ khóa là thông tin về thành phần. Quận cư trú và thời tiết là dữ liệu bối cảnh. Muốn suy luận nguyên nhân phải có thiết kế phân tích phù hợp và xử lý yếu tố gây nhiễu.</p>
+<p><strong>Có thể giảm số ngày vượt bằng cách tăng ngưỡng tùy ý không?</strong> Có. Vì vậy bài toán cố định số ngày chấp nhận tối đa và tìm mức nhỏ nhất thỏa ràng buộc, đồng thời hiện tổng phần vượt. Một quyết định đầu tư thực cần thêm ngân sách và năng lực thực tế.</p>
+<p><strong>Bản thử đã dùng AI ở đâu?</strong> Chưa gọi mô hình. Phần đã chạy gồm truy vấn xác định, phân rã biến động, quy tắc phát hiện, mô phỏng và báo cáo theo mẫu. Chức năng cần chứng minh thêm là hiểu câu hỏi tự do, chọn công cụ và trả kết quả có bằng chứng.</p>
+<h2 id="s15">15. Tiêu chuẩn chốt bài</h2>
+<ul>
+<li>Dữ liệu lấy từ đúng bản đã đối soát. Đơn vị, khoảng ngày, nhóm lượt và phiên bản rõ ràng trên ảnh, báo cáo và web.</li>
+<li>Mở độc lập trên máy trình chiếu, chạy lại ví dụ 08/03 và đặt lại kịch bản trong dưới ba phút, có phương án không cần mạng.</li>
+<li>Có thể chỉ vào ít nhất một phép nối, một công thức, một truy vấn, một kiểm tra dữ liệu và một kết quả mới so với dashboard cũ.</li>
+<li>Nếu ghi “trợ lý AI đã triển khai”, phải có minh chứng câu hỏi tự do chưa gắn nút, công cụ được gọi, số khớp nguồn, ca hỏi lại và ca bị từ chối. Nếu chưa, dùng tên “Bản thử phân tích và mô phỏng, thiết kế tích hợp trợ lý AI”.</li>
+<li>Chỉ phát hành sau khi nhóm kiểm tra quyền chia sẻ. Khi demo, giữ nguyên dữ liệu mô phỏng. Không dùng kết quả để ra quyết định điều trị.</li>
+</ul>
+</article></main>
+ <script>
+ const list=[...document.querySelectorAll('nav a')],heads=[...document.querySelectorAll('h2')];list.forEach(a=>document.querySelector('select').add(new Option(a.textContent,a.hash)));
+ function follow(){const k=heads.filter(h=>h.getBoundingClientRect().top<100).length-1;list.forEach((a,i)=>a.classList.toggle('active',i===Math.max(0,k)))}
+ follow();addEventListener('scroll',follow)
+ </script></html>

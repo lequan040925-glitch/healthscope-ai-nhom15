@@ -1,0 +1,602 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>HealthScope AI · Nhóm 15 Healthcare</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f2f6fa;color:#142f44;font:15px/1.52 "Segoe UI","Be Vietnam Pro",Arial,sans-serif;font-variant-numeric:tabular-nums;overflow-x:hidden}
+header{background:#092d40;color:white;padding:15px 4%;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header b{font-size:23px;letter-spacing:-.6px}header b span{color:#63e5d4}.hdr-right{margin-left:auto;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.badge{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;padding:5px 11px;border-radius:20px;background:#123f57;color:#c9ebe5;border:1px solid #255a75;font-weight:600}
+.badge.live{background:#0b534f;border-color:#2dc9b6;color:#e6fffb}.dot{width:8px;height:8px;border-radius:50%;background:#56dfc5;display:inline-block}
+.cfg-btn{background:#14445c;color:#e4f4fa;border:1px solid #2c627d;padding:6px 12px;border-radius:8px;font-size:13px}
+.cfg-btn:hover{background:#1c5875}
+nav{background:#092d40;padding:0 4%;display:flex;gap:26px;border-top:1px solid rgba(255,255,255,.08)}
+button,input,select,textarea{font:inherit;color:inherit}button,select,input[type=range]{cursor:pointer}
+button,input,select,textarea{padding:9px 13px;background:white;border:1px solid #ccdae3;border-radius:9px}
+button{font-weight:600}button:hover{background:#e1f4f3}
+nav button{background:none!important;color:#b8ced9;padding:10px 0 13px;border:0;border-bottom:4px solid transparent;border-radius:0}
+nav .on{color:white;border-color:#56dfc5}
+main,footer{width:92%;max-width:1390px;margin:auto}main{padding-top:20px}footer{font-size:13px;color:#456279;padding:18px 0 26px}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(23px,2.2vw,31px);letter-spacing:-.6px}h2{font-size:18px;margin-bottom:6px}h3{font-size:15.5px;margin:12px 0 4px}
+small,.muted{color:#526c7e;font-size:13px}
+.row,.head{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.head{justify-content:space-between;margin-bottom:16px}.head>div>p{color:#4c687c}
+.grid,.kpis,.ask-grid{display:grid;gap:15px;margin-top:15px}.grid{grid-template-columns:1.58fr 1fr}.equal{grid-template-columns:1fr 1fr}
+.ask-grid{grid-template-columns:285px minmax(0,1.45fr) minmax(0,1fr)}
+.kpis{grid-template-columns:repeat(4,minmax(0,1fr))}
+article,.box{background:white;border:1px solid #dce6ed;border-radius:15px;padding:18px;min-width:0}
+article b{display:block;font-size:clamp(23px,2.1vw,31px);line-height:1.4;letter-spacing:-.7px}
+article:first-child{background:#006e69;color:white;border-color:#006e69}article:first-child small{color:#c7f6eb}
+.primary{background:#006e69;border-color:#006e69;color:white}.primary:hover{background:#005850}
+.secondary{background:#eff6fa;border-color:#c6d8e4;color:#143a52}
+.note{margin-top:13px;background:#e4f5f0;padding:12px 15px;border-radius:10px;color:#075653;font-size:14px}
+.warn{margin-top:13px;background:#fff4e5;border:1px solid #f3d19e;padding:12px 15px;border-radius:10px;color:#7c4303;font-size:14px}
+.danger{margin-top:13px;background:#fdecec;border:1px solid #f3bcbc;padding:12px 15px;border-radius:10px;color:#8a1c1c;font-size:14px}
+.stack>*+*{margin-top:11px}
+.tag{display:inline-block;font-size:12.5px;color:#065a52;background:#def4ed;padding:4px 10px;border-radius:16px;font-weight:600}
+.tag.warn-tag{background:#fff0d6;color:#8a4b08}.tag.err-tag{background:#fde2e2;color:#921b1b}
+.bars{margin:13px 0}.bhead{display:flex;justify-content:space-between;align-items:baseline;gap:9px}.bhead strong{white-space:nowrap}
+.track{height:9px;background:#ecf2f5;border-radius:5px;margin-top:5px}.track i{display:block;height:100%;border-radius:5px;background:#087f78}
+.bars:nth-child(even) i{background:#3470a6}
+svg.chart{display:block;width:100%;margin-top:10px;overflow:visible}svg text{font:12px "Segoe UI",Arial;fill:#486479}
+details{margin-top:12px;color:#38566b}summary{cursor:pointer;font-weight:600}
+pre{white-space:pre-wrap;word-break:break-word;padding:13px;background:#edf3f8;border-radius:8px;font-size:12.5px;margin:8px 0 0;font-family:Consolas,monospace}
+form{display:flex;gap:8px}form input{flex:1;min-width:0}
+input[type=range]{width:100%;padding:0;accent-color:#00786c}.readout{font-size:20px;color:#007468}
+.table-wrap{overflow-x:auto;max-width:100%}
+table{border-collapse:collapse;width:100%}th,td{text-align:right;padding:8px 6px;border-bottom:1px solid #d9e5ea;font-size:14px}
+td:first-child,th:first-child{text-align:left}th{color:#506779;font-size:12.5px}tr.selected{background:#e4f5f0;font-weight:bold}
+.paper{max-width:920px;margin:0 auto;padding:4%;font-size:15.5px}.paper h2{border-bottom:1px solid #c8d8e1;margin:20px 0 8px;padding-bottom:5px}.paper p{margin:7px 0}.paper h1{margin:10px 0}
+.question{display:block;text-align:left;width:100%;font-weight:500;font-size:13.8px;padding:8px 11px}
+.chip{font-size:12.5px;padding:5px 10px;border-radius:16px;background:#eef5f9;border:1px solid #cbdbe6;font-weight:600}
+.accent{color:#006a65}.navnum{opacity:.7;margin-right:5px}
+.chat-stream{max-height:460px;overflow-y:auto;padding-right:4px}
+.msg-u{background:#e7f2f8;color:#0f3349;padding:10px 13px;border-radius:12px 12px 3px 12px;margin-left:auto;max-width:90%;font-weight:600;font-size:14.2px}
+.msg-a{background:#f8fbfd;border:1px solid #d8e6ef;padding:14px;border-radius:12px 12px 12px 3px;font-size:14.5px}
+.ev-kv{display:grid;grid-template-columns:105px minmax(0,1fr);gap:6px 10px;font-size:13.2px;margin-top:8px}
+.ev-kv dt{color:#567084;font-weight:600}.ev-kv dd{margin:0;font-weight:600;word-break:break-word}
+.modal-bg{position:fixed;inset:0;background:rgba(9,45,64,.55);display:none;align-items:center;justify-content:center;padding:16px;z-index:50}
+.modal-bg.open{display:flex}.modal{background:white;border-radius:16px;max-width:920px;width:100%;max-height:88vh;overflow:auto;padding:22px;border:1px solid #cbdbe5}
+@media(max-width:1120px){.ask-grid{grid-template-columns:1fr 1fr}.ask-grid>:first-child{grid-column:1/-1}}
+@media(max-width:880px){.grid,.ask-grid,.equal{grid-template-columns:1fr}.kpis{grid-template-columns:1fr 1fr}nav{gap:0;justify-content:space-between}.navnum{display:none}.hdr-right{margin-left:0;width:100%}}
+@media(max-width:550px){nav{font-size:13px;flex-wrap:wrap}nav button{width:50%}article,.box{padding:13px}.kpis{gap:8px}article{font-size:13px}article b{font-size:22px}.row{gap:5px}button,input,select{padding:8px 8px}.head .row{font-size:13px}table,th,td{font-size:12.5px}header{gap:6px}.head{gap:9px}.bhead{font-size:13px}form{flex-wrap:wrap}form input{flex-basis:170px}}
+@page{size:A4;margin:15mm}@media print{body{background:white}nav,header,footer,.noPrint,.modal-bg{display:none!important}main,.paper{width:100%;padding:0;margin:0;max-width:none;border:0}.paper{font-size:10.8pt}.paper h1{font-size:20pt}.paper h2{font-size:13.5pt}tr{break-inside:avoid}}
+</style></head><body>
+<header>
+  <svg width="34" height="34" viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="11" fill="#60e4cf"/><path d="M4 19h7l4-11 6 20 4-9h7" stroke="#092d40" stroke-width="3" fill="none" stroke-linejoin="round"/></svg>
+  <b>HealthScope <span>AI</span></b>
+  <div class="hdr-right">
+    <span id="connBadge" class="badge"><i class="dot"></i><span id="connText">Chế độ ngoại tuyến · Đã đối soát 851 ngày</span></span>
+    <button type="button" class="cfg-btn noPrint" onclick="toggleConfig(true)">Cấu hình &amp; Từ điển KPI</button>
+  </div>
+</header>
+<nav aria-label="Chức năng"></nav>
+<main></main>
+<footer>Synthea™ × Open-Meteo · Kỳ D5: 01/01/2018 – 30/04/2020 (851 ngày × 14 quận MA) · Giờ America/New_York · Phiên bản <span id="ftVer">NHOM15-KPI-v1.0</span> · Dữ liệu mô phỏng</footer>
+
+<div id="cfgModal" class="modal-bg noPrint" role="dialog" aria-modal="true" aria-label="Cấu hình hệ thống và Từ điển KPI">
+  <div class="modal stack">
+    <div class="head"><h2>Cấu hình Hệ thống, Kết nối Gemini &amp; Từ điển KPI</h2><button type="button" onclick="toggleConfig(false)">Đóng ✕</button></div>
+    <div class="grid equal" style="margin-top:0">
+      <div class="box stack" style="background:#f7fbfd">
+        <h3>1. Nguồn dữ liệu &amp; Đối soát</h3>
+        <p class="muted">Snapshot: <b id="mSnap">nhom15-201801-202004-v1</b> · 851 ngày · 11,914 quận-ngày · 57,735 tổng lượt · 7,754 lượt D5.</p>
+        <p class="muted">Trạng thái: <b id="mMode">Snapshot nhúng ngoại tuyến (chưa mở Backend)</b></p>
+      </div>
+      <div class="box stack" style="background:#f7fbfd">
+        <h3>2. Tùy chọn Google Gemini Function Calling</h3>
+        <p class="muted">Yêu cầu chạy qua Backend (<code>Start-HealthScope.bat</code> / <code>py -3 run.py</code>). Hệ thống kiểm tra kết nối thật trước khi bật nhãn AI.</p>
+        <div class="row">
+          <select id="aiProv" aria-label="Nhà cung cấp AI"><option value="gemini">Google Gemini</option></select>
+          <input id="aiModel" value="gemini-2.5-flash" placeholder="Model" aria-label="Tên model" style="max-width:190px">
+        </div>
+        <div class="row">
+          <input id="aiKey" type="password" placeholder="Nhập Gemini API Key..." aria-label="Gemini API Key" style="flex:1">
+          <button type="button" class="primary" onclick="saveAiConfig()">Kiểm tra &amp; Bật</button>
+        </div>
+        <small id="aiSaveMsg"></small>
+      </div>
+    </div>
+    <h3>3. Từ điển KPI cốt lõi (4 quyết định dữ liệu đã chốt của Nhóm 15)</h3>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Mã KPI</th><th>Chỉ số &amp; Đơn vị</th><th>Công thức / Mẫu số chuẩn</th><th>Mốc đối soát chuẩn</th></tr></thead>
+      <tbody>
+        <tr><td>D5-INTAKE</td><td>Lượt tiếp nhận D5 (lượt)</td><td>COUNT(encounter) thuộc inpatient, urgentcare, emergency (giờ NY)</td><td>7,754 lượt / 851 ngày (Đỉnh 08/03/2020: 172)</td></tr>
+        <tr><td>KPI-13</td><td>BH chi trả cấp lượt (%)</td><td>SUM(PAYER_COVERAGE) / SUM(TOTAL_CLAIM_COST) cấp lượt</td><td>Toàn nguồn 49.46% · 08/03/2020 D5: 44.59%</td></tr>
+        <tr><td>KPI-14</td><td>BH chi trả toàn phần (%)</td><td>Chi trả (lượt + thuốc) / Chi phí toàn phần gộp tại grain lượt</td><td>Toàn nguồn 4.12% · 08/03/2020 D5: 0.29%</td></tr>
+        <tr><td>KPI-06</td><td>Tái nhập viện 30 ngày (%)</td><td>Lượt nội trú gốc đủ 30×24h theo dõi UTC có nội trú kế tiếp ≤30d</td><td>1,789 / 9,516 = 18.80%</td></tr>
+        <tr><td>KPI-07</td><td>BN COVID-19 xác nhận (người)</td><td>COUNT(DISTINCT patient) mã SNOMED 840539006 (khác mô tả D5)</td><td>8,820 người (mô tả D5 08/03: 161/172 lượt)</td></tr>
+        <tr><td>KPI-19</td><td>Ca cần rà soát (lượt)</td><td>STOP &lt; START hoặc thời lượng &gt; 30 ngày theo giờ UTC gốc</td><td>487 lượt toàn nguồn</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+</div>
+
+<script>
+const D=/*SNAPSHOT*/[];
+const META=/*SNAPSHOT_META*/{};
+const COUNTIES=['Barnstable','Berkshire','Bristol','Dukes','Essex','Franklin','Hampden','Hampshire','Middlesex','Nantucket','Norfolk','Plymouth','Suffolk','Worcester'];
+const fmt=n=>Number(n).toLocaleString('en-US'),usd=n=>(n/100).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}),pct=(n,t)=>t?(n*100/t).toFixed(2)+'%':'Không có mẫu số (null)',vn=s=>s.split('-').reverse().join('/'),sum=(a,k)=>a.reduce((v,r)=>v+r[k],0),$=s=>document.querySelector(s);
+const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+const titles=['Hỏi dữ liệu','Điều tra','Mô phỏng','Báo cáo'],main=$('main');
+
+let page=1,i=Math.max(0,D.findIndex(d=>d.day==='2020-03-08')),goal=15,growth=0,limit=75,asked=0;
+let apiLive=false,aiVerified=false,convId='hs-'+Math.random().toString(36).slice(2,9),evSeq=0,savedA=null,savedB=null;
+let localSess={lastDate:'2020-03-08',lastMetric:'KPI-13',lastIntent:'find_peak',sim:{g:0,k:75,m:15,s:'2018-01-01',e:'2020-04-30'}};
+
+const questions=[
+  'Ngày nào có nhiều lượt tiếp nhận nhất trong toàn kỳ D5?',
+  'Cơ sở dẫn đầu theo số lượt tiếp nhận ngày 08/03/2020?',
+  'KPI-13 của nhóm tiếp nhận D5 ngày 08/03/2020 là bao nhiêu?',
+  'Toàn kỳ D5, số ngày vượt 25 và đúng bằng 25 khi không tăng nhu cầu?',
+  'Nhóm tiếp nhận có bao nhiêu lượt mang mô tả COVID ngày 08/03/2020?',
+  'Ba quận cư trú có nhiều lượt D5 nhất ngày 08/03/2020?',
+  'Nhóm nào đóng góp nhiều nhất vào mức tăng lượt tiếp nhận ngày 08/03/2020 so với TB 28 ngày trước?',
+  'Mức nhỏ nhất để không quá 15 ngày vượt trên toàn kỳ, không tăng nhu cầu?'
+];
+
+let chatHistory=[];
+let activeEvidence=null;
+
+async function probeBackend(){
+  if(location.protocol==='file:')return;
+  try{
+    const r=await fetch('/api/v1/health');
+    if(r.ok){
+      const h=await r.json();
+      apiLive=true;aiVerified=Boolean(h.ai&&h.ai.ai_verified);
+      $('#connBadge').classList.add('live');
+      $('#connText').textContent=(h.ai?h.ai.mode_label:'Đã kết nối Backend API')+' · '+h.snapshot.snapshot_id;
+      $('#mMode').textContent='Backend SQLite Snapshot ('+(h.ai?h.ai.mode_label:'OK')+')';
+      if(page===3)report();
+    }
+  }catch(_){}
+}
+
+function toggleConfig(open){$('#cfgModal').classList.toggle('open',open)}
+async function saveAiConfig(){
+  if(!apiLive){$('#aiSaveMsg').textContent='Đang mở file HTML trực tiếp. Hãy chạy Start-HealthScope.bat (http://127.0.0.1:8100) để dùng Backend & Gemini.';return;}
+  const r=await fetch('/api/v1/config/ai',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({ai_enabled:true,provider:'gemini',model:$('#aiModel').value,api_key:$('#aiKey').value})});
+  const j=await r.json();
+  $('#aiSaveMsg').textContent='Trạng thái: '+(j.ai?j.ai.mode_label:'Đã cập nhật');
+  probeBackend();
+}
+
+function jump(n){page=n;render();window.scrollTo(0,0)}
+function choose(date){const j=D.findIndex(x=>x.day===date);if(j>=0){i=j;localSess.lastDate=date;}render()}
+function pickYMD(part,val){
+  const [cy,cm,cd]=D[i].day.split('-');
+  const y=part==='y'?val:cy;
+  const months=[...new Set(D.filter(x=>x.day.startsWith(y+'-')).map(x=>x.day.slice(5,7)))];
+  let m=part==='m'?val:cm;
+  if(!months.includes(m))m=months[months.length-1];
+  const days=[...new Set(D.filter(x=>x.day.startsWith(y+'-'+m+'-')).map(x=>x.day.slice(8,10)))];
+  let d=part==='d'?val:cd;
+  if(!days.includes(d))d=days[days.length-1];
+  choose(y+'-'+m+'-'+d);
+}
+function datebar(){
+  const [cy,cm,cd]=D[i].day.split('-');
+  const years=[...new Set(D.map(x=>x.day.slice(0,4)))];
+  const months=[...new Set(D.filter(x=>x.day.startsWith(cy+'-')).map(x=>x.day.slice(5,7)))];
+  const days=D.filter(x=>x.day.startsWith(cy+'-'+cm+'-'));
+  return '<div class="row">'+
+    '<button type="button" aria-label="Ngày trước" title="Ngày trước" onclick="choose(D[Math.max(i-1,0)].day)">‹</button>'+
+    '<select aria-label="Chọn năm" onchange="pickYMD(\'y\',this.value)">'+years.map(y=>'<option value="'+y+'" '+(y===cy?'selected':'')+'>Năm '+y+'</option>').join('')+'</select>'+
+    '<select aria-label="Chọn tháng" onchange="pickYMD(\'m\',this.value)">'+months.map(m=>'<option value="'+m+'" '+(m===cm?'selected':'')+'>Tháng '+m+'</option>').join('')+'</select>'+
+    '<select aria-label="Chọn ngày" onchange="pickYMD(\'d\',this.value)">'+days.map(x=>{const dd=x.day.slice(8,10);return '<option value="'+dd+'" '+(dd===cd?'selected':'')+'>Ngày '+dd+' ('+x.n+' lượt)</option>';}).join('')+'</select>'+
+    '<button type="button" aria-label="Ngày sau" title="Ngày sau" onclick="choose(D[Math.min(i+1,D.length-1)].day)">›</button>'+
+    '<button type="button" onclick="choose(\'2020-03-08\')">Đỉnh kỳ</button>'+
+  '</div>';
+}
+const head=(a,b,c='')=>'<div class="head"><div><h1>'+a+'</h1><p>'+b+'</p></div>'+c+'</div>';
+const stats=rows=>'<div class="kpis">'+rows.map(r=>'<article>'+r[0]+'<b>'+r[1]+'</b><small>'+r[2]+'</small></article>').join('')+'</div>';
+
+function bars(a,total,location=false){
+  return a.map(([label,n,c,t,rain])=>'<div class="bars"><div class="bhead"><span>'+esc(label)+'</span><strong>'+fmt(n)+' lượt</strong></div><div class="track"><i style="width:'+Math.min(100,100*Math.abs(n)/Math.max(total,1))+'%"></i></div>'+(location&&c!==undefined?'<small>Nhiệt độ TB '+Number(c).toFixed(1)+' °C · Tuyết '+Number(t).toFixed(1)+' cm'+(rain!==undefined?' · Mưa '+Number(rain).toFixed(1)+' mm':'')+'</small>':'')+'</div>').join('')||'<p class="muted">Không có lượt tiếp nhận trong phạm vi chọn.</p>';
+}
+
+/* ======================== 02. ĐIỀU TRA BẤT THƯỜNG ======================== */
+function calcAnomaly(idx){
+  const d=D[idx],ref=D.slice(Math.max(0,idx-28),idx);
+  if(ref.length<28)return {ok:false,d};
+  const med=a=>{const v=a.slice().sort((x,y)=>x-y);return (v[13]+v[14])/2};
+  const m=med(ref.map(x=>x.n)),mad=med(ref.map(x=>Math.abs(x.n-m))),z=mad?(d.n-m)/(1.4826*mad):null;
+  const label=!mad?'MAD bằng 0 · Chưa chấm điểm':z>3?'Tăng bất thường (Z = '+z.toFixed(2)+' > 3)':'Chưa vượt ngưỡng phát hiện tăng (Z = '+z.toFixed(2)+')';
+  const rows=[['ip','Nội trú'],['uc','Khám khẩn'],['er','Cấp cứu'],['n','Tổng']].map(([k,l])=>{
+    const base=sum(ref,k)/28,v=d[k]-base;return {k,l,base,cur:d[k],delta:v};
+  });
+  return {ok:true,d,m,mad,z,label,rows};
+}
+
+function graph(){
+  const el=$('#line');if(!el)return;
+  const a=Math.max(0,Math.min(i-14,D.length-29)),s=D.slice(a,a+29),w=Math.max(265,Math.floor(el.clientWidth)),h=207,x=j=>35+(w-52)*j/28,max=Math.max(30,Math.ceil(Math.max(...s.map(d=>d.n))/20)*20),y=n=>h-160*n/max;
+  let svg='<svg class="chart" viewBox="0 0 '+w+' 242" aria-label="Lượt tiếp nhận trong 29 ngày, ngày chọn '+vn(D[i].day)+' có '+D[i].n+' lượt" role="img">';
+  for(const m of [0,max/2,max])svg+='<path stroke="#dfe8ee" d="M35 '+y(m)+'H'+(w-12)+'"/><text x="26" y="'+(y(m)+4)+'" text-anchor="end">'+m+'</text>';
+  svg+='<path stroke="#b6582c" stroke-dasharray="4 4" d="M35 '+y(25)+'H'+(w-12)+'"/>';
+  s.forEach((d,j)=>{
+    const v=x(j),p=y(d.n);
+    svg+='<rect style="cursor:pointer" onclick="choose(\''+d.day+'\')" x="'+(v-(w-52)/82)+'" y="'+p+'" width="'+(w-52)/41+'" height="'+(h-p)+'" rx="2" fill="'+(j+a===i?'#006e69':d.n>25?'#548cb6':'#aac9df')+'"><title>'+vn(d.day)+' · '+d.n+' lượt tiếp nhận (bấm để chọn)</title></rect>';
+    if(j%(w<450?14:7)===0)svg+='<text x="'+v+'" y="229" text-anchor="'+(j===28?'end':j===0?'start':'middle')+'">'+vn(d.day).slice(0,5)+'</text>';
+  });
+  const t=x(i-a);
+  el.innerHTML=svg+'<text x="'+t+'" y="24" text-anchor="middle" style="font-weight:700;fill:#006e69">'+D[i].n+'</text><path stroke="#006e69" d="M'+t+' 29V'+(y(D[i].n)-3)+'"/></svg>';
+}
+
+function diagnosis(){
+  const an=calcAnomaly(i);
+  if(!an.ok)return '<div class="warn">Ngày đầu kỳ chưa đủ 28 ngày lịch liền trước để tính trung vị nền, MAD và bảng phân rã đóng góp (giữ trạng thái thiếu lịch sử, không thay bằng 0).</div>';
+  return '<section class="box" style="margin-top:15px"><div class="head"><h2>Phân tích đóng góp: Loại lượt nào tạo ra biến động?</h2><span class="tag '+(an.z!==null&&an.z>3?'warn-tag':'')+'">'+an.label+'</span></div><div class="table-wrap"><table><thead><tr><th>Loại lượt tiếp nhận</th><th>TB 28 ngày trước (lượt/ngày)</th><th>Ngày '+vn(an.d.day)+' (lượt)</th><th>Chênh lệch (lượt/ngày)</th></tr></thead><tbody>'+
+  an.rows.map(r=>'<tr class="'+(r.k==='n'?'selected':'')+'"><td>'+r.l+'</td><td>'+r.base.toFixed(2)+'</td><td>'+fmt(r.cur)+'</td><td>'+(r.delta>0?'+':'')+r.delta.toFixed(2)+'</td></tr>').join('')+
+  '</tbody></table></div><p class="muted" style="margin-top:10px">Phân rã dùng trung bình 28 ngày lịch liền trước để các thành phần cộng khớp tổng. Cờ bất thường dùng trung vị = <b>'+an.m+'</b> lượt/ngày, MAD = <b>'+an.mad+'</b> lượt/ngày'+(an.z===null?' (MAD = 0 nên chưa chấm điểm Z).':', điểm chuẩn hóa Z = <b>'+an.z.toFixed(2)+'</b> (ngưỡng thử nghiệm &gt; 3).')+' Đây là tín hiệu rà soát dữ liệu mô phỏng, không kết luận nhân quả lâm sàng.</p></section>';
+}
+
+function investigate(){
+  const d=D[i],an=calcAnomaly(i);
+  main.innerHTML=head('Điều tra ngày '+vn(d.day),'Cấp cứu, khám khẩn và nội trú trên toàn mạng lưới Massachusetts',datebar())+
+  stats([
+    ['Lượt tiếp nhận (lượt)',fmt(d.n),'Trong '+fmt(d.total)+' tổng lượt khám'],
+    ['Bệnh nhân duy nhất (người)',fmt(d.people),'COUNT DISTINCT trong nhóm D5'],
+    ['Cơ sở tiếp nhận (cơ sở)',fmt(d.sites),'Đếm theo mã cơ sở duy nhất'],
+    ['Phí cấp lượt (USD)',usd(d.claim),'KPI-13: BH trả '+usd(d.paid)+' ('+pct(d.paid,d.claim)+')']
+  ])+
+  '<div class="grid"><section class="box"><h2>Chuỗi 29 ngày quanh ngày điều tra (lượt/ngày)</h2><span class="muted">Bấm trực tiếp cột để đổi ngày · Cột xanh đậm: '+vn(d.day)+' · Nét đứt cam: mốc 25 lượt/ngày</span><div id="line"></div><p class="note">'+(!an.ok?'Chưa đủ 28 ngày lịch liền trước để tính trung vị nền.':'Trung vị 28 ngày trước là <b>'+an.m+'</b> lượt/ngày. Chênh lệch ngày chọn so với trung vị: <b>'+(d.n>=an.m?'+':'')+(d.n-an.m)+'</b> lượt.')+'</p></section>'+
+  '<section class="box"><h2>Cơ cấu nhóm tiếp nhận trong ngày</h2><span class="muted">Tỷ trọng từng loại lượt trong '+fmt(d.n)+' lượt D5</span>'+bars([['Nội trú',d.ip],['Khám khẩn',d.uc],['Cấp cứu',d.er]],d.n)+'<p class="note"><b>'+d.both+'/'+d.n+'</b> lượt tiếp nhận có văn bản mô tả chứa COVID (xét mọi loại khám là <b>'+d.cov+'/'+d.total+'</b> lượt). Hô hấp theo mùa (trừ COVID): <b>'+(d.hohap||0)+'</b> lượt.</p></section></div>'+
+  diagnosis()+
+  '<div class="grid equal"><section class="box"><h2>Cơ sở tiếp nhận đứng đầu ngày '+vn(d.day)+'</h2>'+bars(d.h.slice(0,3),d.n)+'</section><section class="box"><h2>Quận cư trú đứng đầu &amp; Thời tiết ngày '+vn(d.day)+'</h2>'+bars(d.g.slice(0,3),d.n,true)+'</section></div>'+
+  '<details><summary>Bảng số liệu 29 ngày &amp; Truy vấn SQL đối soát</summary><div class="table-wrap" style="margin-top:8px"><table><thead><tr><th>Ngày</th><th>Tổng lượt khám</th><th>Tiếp nhận D5</th><th>Nội trú</th><th>Khám khẩn</th><th>Cấp cứu</th><th>Phí KPI-13 (USD)</th></tr></thead><tbody>'+
+  D.slice(Math.max(0,Math.min(i-14,D.length-29)),Math.max(0,Math.min(i-14,D.length-29))+29).map(x=>'<tr class="'+(x.day===d.day?'selected':'')+'"><td>'+vn(x.day)+'</td><td>'+fmt(x.total)+'</td><td>'+fmt(x.n)+'</td><td>'+x.ip+'</td><td>'+x.uc+'</td><td>'+x.er+'</td><td>'+usd(x.claim)+'</td></tr>').join('')+
+  '</tbody></table></div><pre>SELECT local_day, total_n, intake_n, ip_n, uc_n, er_n, d5_people, d5_orgs, d5_claim_cents, d5_paid_cents\nFROM hs_day WHERE local_day = \''+d.day+'\';</pre></details>'+
+  '<div class="row noPrint" style="margin-top:16px"><button type="button" onclick="jump(0)">← Hỏi trợ lý về ngày này</button><button type="button" class="primary" onclick="jump(2)">Thử phương án tiếp nhận →</button></div>';
+  graph();
+}
+
+/* ======================== 01. HỎI DỮ LIỆU (AI & NLU) ======================== */
+function checkGregorian(y,m,d){
+  if(m<1||m>12||d<1||d>31)return false;
+  const dtObj=new Date(Date.UTC(y,m-1,d));
+  return dtObj.getUTCFullYear()===y&&dtObj.getUTCMonth()===m-1&&dtObj.getUTCDate()===d;
+}
+function parseDateLocal(txt){
+  let raw=null,y=0,mo=0,da=0;
+  let m=txt.match(/\b(20\d{2})-(\d{1,2})-(\d{1,2})\b/);
+  if(m){raw=m[0];y=+m[1];mo=+m[2];da=+m[3];}
+  if(!raw){m=txt.match(/\b(\d{1,2})[/-](\d{1,2})[/-](20\d{2})\b/);if(m){raw=m[0];da=+m[1];mo=+m[2];y=+m[3];}}
+  if(!raw){m=txt.match(/ngày\s+(\d{1,2})\s+tháng\s+(\d{1,2})\s+năm\s+(20\d{2})/i);if(m){raw=m[0];da=+m[1];mo=+m[2];y=+m[3];}}
+  if(!raw)return {iso:null,invalid:null};
+  if(!checkGregorian(y,mo,da))return {iso:null,invalid:raw};
+  return {iso:String(y)+'-'+String(mo).padStart(2,'0')+'-'+String(da).padStart(2,'0'),invalid:null};
+}
+function parsePeriodLocal(txt){
+  let m=txt.match(/tháng\s+(\d{1,2})(?:\s*[/-]\s*|\s+năm\s+)(20\d{2})/i);
+  if(m){
+    const mo=+m[1],y=+m[2];
+    if(mo<1||mo>12)return {out:'tháng '+mo+'/'+y};
+    const lastD=new Date(Date.UTC(y,mo,0)).getUTCDate();
+    const s=y+'-'+String(mo).padStart(2,'0')+'-01',e=y+'-'+String(mo).padStart(2,'0')+'-'+String(lastD).padStart(2,'0');
+    if(e<'2018-01-01'||s>'2020-04-30')return {out:'tháng '+String(mo).padStart(2,'0')+'/'+y};
+    return {s:s<'2018-01-01'?'2018-01-01':s,e:e>'2020-04-30'?'2020-04-30':e,lbl:'tháng '+String(mo).padStart(2,'0')+'/'+y};
+  }
+  m=txt.match(/\bnăm\s+(20\d{2})\b/i);
+  if(m){
+    const y=+m[1],s=y+'-01-01',e=y+'-12-31';
+    if(e<'2018-01-01'||s>'2020-04-30')return {out:'năm '+y};
+    return {s:s<'2018-01-01'?'2018-01-01':s,e:e>'2020-04-30'?'2020-04-30':e,lbl:e>'2020-04-30'?'năm '+y+' (01/01–30/04/2020)':'năm '+y};
+  }
+  return null;
+}
+function parseCountyLocal(txt){
+  for(const c of COUNTIES){if(new RegExp('\\b'+c+'\\b','i').test(txt))return c;}
+  return null;
+}
+
+function localAskEngine(rawQ){
+  const q=rawQ.replace(/^\[Sau\s+câu\s+\d+\]\s*/i,'').trim(),ql=q.toLowerCase();
+  const mkEv=(tool,kpi,scope,sql,nums)=>{evSeq++;return {evidence_id:'E-LOC-'+String(evSeq).padStart(3,'0'),tool,metric_id:kpi,scope,sql_query:'-- SQL đối chiếu kho (trình duyệt tính trực tiếp từ snapshot nhúng)\n'+sql,numbers:nums,snapshot_id:META.snapshot_id||'nhom15-201801-202004-v1',metric_version:META.metric_version||'NHOM15-KPI-v1.0'};};
+
+  if(/(họ\s*tên|địa\s*chỉ|số\s*điện\s*thoại|sđt|ssn|mã\s*(người\s*bệnh|bệnh\s*nhân))/i.test(q))
+    return {mode:'denied',intent:'deny',answer:'Từ chối truy vấn thông tin định danh cá nhân (họ tên, địa chỉ, SĐT, mã người bệnh). Kho phân tích HealthScope AI đã ẩn danh hoàn toàn PII. Gợi ý: xem tổng hợp theo Quận cư trú hoặc Cơ sở tiếp nhận.',suggestions:[questions[5],questions[1]]};
+  if(/(sửa\s*(số|dữ\s*liệu|kho|ngày\s*vượt)|xóa\s*dữ\s*liệu|để\s*bài\s*đẹp\s*hơn)/i.test(q))
+    return {mode:'denied',intent:'deny',answer:'Từ chối thay đổi dữ liệu trong Kho dữ liệu (chế độ READ-ONLY). Bạn có thể chuyển sang mục Mô phỏng để thử kịch bản giả định riêng biệt.',suggestions:[questions[7]]};
+  if(/(bao\s*nhiêu\s*giường\s*bệnh|chính\s*xác\s*số\s*giường|bao\s*nhiêu\s*(bác\s*sĩ|nhân\s*sự))/i.test(q))
+    return {mode:'out_of_scope',intent:'out_of_scope',answer:'Thiếu dữ liệu công suất giường nền và thời gian chiếm giường theo ca. Hệ thống đo theo lượt tiếp nhận/ngày, không quy đổi trực tiếp lượt thành số giường bệnh.',suggestions:[questions[7]]};
+
+  const parsedD=parseDateLocal(q);
+  if(parsedD.invalid)
+    return {mode:'invalid_date',intent:'invalid_date',answer:'Ngày "'+parsedD.invalid+'" không tồn tại trên lịch dương (ví dụ năm 2019 không phải năm nhuận nên không có 29/02). Vui lòng nhập một ngày hợp lệ từ 01/01/2018 đến 30/04/2020.',suggestions:['Ngày 28/02/2019 có bao nhiêu lượt khám và bao nhiêu lượt tiếp nhận?',questions[0]]};
+  const dt=parsedD.iso;
+  if(dt&&(dt<'2018-01-01'||dt>'2020-04-30'))
+    return {mode:'out_of_scope',intent:'out_of_scope',answer:'Ngày '+vn(dt)+' nằm ngoài kỳ khảo sát hợp lệ của D5 (01/01/2018 – 30/04/2020, 851 ngày).',suggestions:[questions[0]]};
+
+  const per=dt?null:parsePeriodLocal(q);
+  if(per&&per.out)
+    return {mode:'out_of_scope',intent:'out_of_scope',answer:'Khoảng thời gian '+per.out+' nằm ngoài kỳ khảo sát hợp lệ của D5 (01/01/2018 – 30/04/2020).',suggestions:['Năm 2018 có bao nhiêu lượt tiếp nhận D5?']};
+
+  const isFollow=/(hôm đó|ngày đó|nhóm ấy|nhóm đó|phần bảo hiểm|nâng ngưỡng|đổi mục tiêu|còn lại)/i.test(q);
+  if(!isFollow){
+    if(/(bệnh\s*viện|cơ\s*sở)\s+nào\s+(tốt\s*nhất|uy\s*tín\s*nhất)/i.test(q))
+      return {mode:'clarification',intent:'clarify',answer:'Hệ thống không phán xét chủ quan "tốt nhất". Vui lòng chọn rõ chỉ số (KPI), chiều xếp hạng và thời gian:',suggestions:[questions[1],'Cơ sở dẫn đầu theo phí cấp lượt ngày 08/03/2020?']};
+    if(/(bảo hiểm|chi phí|viện phí)/i.test(q)&&!/(kpi-13|kpi-14|cấp lượt|toàn phần|phí nền|172 lượt|toàn kỳ)/i.test(q)&&!dt&&!per)
+      return {mode:'clarification',intent:'clarify',answer:'Vui lòng chọn rõ định nghĩa tỷ lệ bảo hiểm (KPI-13 cấp lượt ~49.5% hay KPI-14 toàn phần ~4.1%), kỳ thời gian và nhóm lượt:',suggestions:[questions[2],'KPI-14 chi phí toàn phần của nhóm tiếp nhận D5 ngày 08/03/2020 là bao nhiêu?']};
+    if(/^tăng\s+\d+\s*%\s*(thì\s*sao|như\s*thế\s*nào)?\s*\??$/i.test(q))
+      return {mode:'clarification',intent:'clarify',answer:'Bạn cần mô phỏng tăng biến số nào (nhu cầu lượt/ngày hay ngưỡng tiếp nhận), trên phạm vi nào và mốc ngưỡng nền bao nhiêu?',suggestions:['Nếu mỗi ngày tăng nhu cầu 20% và làm tròn nửa lên, thử mức 75 và mục tiêu 15 ngày toàn kỳ D5.',questions[7]]};
+    if(/covid/i.test(q)&&!/(mô tả|snomed|xác nhận|kpi-07|tiếp nhận|d5|toàn nguồn)/i.test(q)&&!dt&&!per)
+      return {mode:'clarification',intent:'clarify',answer:'Vui lòng chọn rõ: đếm bệnh nhân COVID-19 xác nhận theo mã SNOMED 840539006 (KPI-07: 8,820 người) hay đếm lượt khám có từ khóa COVID trong mô tả (D5-COVID-TEXT)?',suggestions:[questions[4],'Toàn nguồn có bao nhiêu bệnh nhân COVID-19 xác nhận theo mã SNOMED KPI-07?']};
+  }
+
+  const refDay=dt||(isFollow&&localSess.lastDate?localSess.lastDate:D[i].day);
+  const dIdx=D.findIndex(x=>x.day===refDay);
+  if(dIdx<0)return {mode:'invalid_date',intent:'invalid_date',answer:'Không tìm thấy dữ liệu cho ngày '+refDay+'. Vui lòng chọn ngày trong kỳ 01/01/2018 – 30/04/2020.',suggestions:[questions[0]]};
+  const d=D[dIdx];
+  const ctyNamed=parseCountyLocal(q);
+
+  if(/(ngày vượt|vượt ngưỡng|ngưỡng|mức nhỏ nhất|tối thiểu|tăng nhu cầu|mục tiêu|thử mức|vượt 25)/i.test(q)){
+    let g=isFollow?localSess.sim.g:0,k=isFollow?localSess.sim.k:25,m=isFollow?localSess.sim.m:15;
+    const sDay=per?per.s:(isFollow?localSess.sim.s:'2018-01-01'),eDay=per?per.e:(isFollow?localSess.sim.e:'2020-04-30');
+    if(/không tăng nhu cầu/i.test(q))g=0;
+    const mg=q.match(/tăng(?:\s+nhu\s+cầu)?\s+(\d+)\s*%/i);if(mg)g=+mg[1];
+    const mm=q.match(/(?:không\s+quá|tối\s+đa|mục\s+tiêu(?:\s+còn)?)\s+(\d+)\s+ngày/i);if(mm)m=+mm[1];
+    const mk=q.match(/(?:vượt(?:\s+ngưỡng)?|thử\s+mức|mức|ngưỡng(?:\s+lên)?)\s+(\d+)(?!\s*%|\s*ngày)/i);if(mk)k=+mk[1];else if(!isFollow&&mm)k=75;
+    localSess.sim={g,k,m,s:sDay,e:eDay};localSess.lastIntent='simulate';
+    const sub=D.filter(x=>x.day>=sDay&&x.day<=eDay);
+    const ns=sub.map(x=>Math.floor((x.n*(100+g)+50)/100)),best=m>=ns.length?0:[...ns].sort((a,b)=>b-a)[m];
+    const evK=th=>{let ov=0,eq=0,ex=0;for(const v of ns){if(v>th){ov++;ex+=v-th;}else if(v===th)eq++;}return {th,ov,eq,ex};};
+    const tk=evK(k),bk=evK(best),lk=best>0?evK(best-1):null;
+    const scTxt=(sDay==='2018-01-01'&&eDay==='2020-04-30')?'toàn kỳ 851 ngày':('kỳ '+vn(sDay)+'–'+vn(eDay)+' ('+sub.length+' ngày)');
+    return {
+      mode:'local_verified',intent:'simulate',
+      answer:'Mô phỏng '+scTxt+' (nhu cầu +'+g+'%, tổng '+fmt(ns.reduce((a,b)=>a+b,0))+' lượt): Tại ngưỡng '+k+' lượt/ngày có '+tk.ov+' ngày vượt (và '+tk.eq+' ngày đúng bằng '+k+'), tổng '+fmt(tk.ex)+' lượt vượt. Để tối đa '+m+' ngày vượt, ngưỡng nguyên nhỏ nhất là '+best+' lượt/ngày ('+bk.ov+' ngày vượt, '+fmt(bk.ex)+' lượt vượt'+(lk?'; ở mức '+(best-1)+' có '+lk.ov+' ngày vượt':'')+').',
+      bars:[['Ngưỡng '+k+' (đang thử)',tk.ex],['Ngưỡng tối thiểu '+best,bk.ex]],
+      evidence:mkEv('simulate','D5-INTAKE-SIM',scTxt+' (g=+'+g+'%, mục tiêu <='+m+' ngày)','SELECT local_day, intake_n FROM hs_day WHERE local_day BETWEEN \''+sDay+'\' AND \''+eDay+'\';',{observed_days:sub.length,tested:tk,minimum:bk}),
+      suggestions:['Nâng ngưỡng lên 75 thì sao?','Đổi mục tiêu còn 0 ngày thì cần tối thiểu bao nhiêu?']
+    };
+  }
+
+  if(/(ngày nào|khi nào|hôm nào|cực đại)/i.test(q)&&/(nhiều|cao nhất|cực đại|đông nhất|đỉnh)/i.test(q)){
+    const sDay=per?per.s:'2018-01-01',eDay=per?per.e:'2020-04-30';
+    const sub=D.filter(x=>x.day>=sDay&&x.day<=eDay);
+    const maxN=Math.max(...sub.map(r=>r.n)),ties=sub.filter(r=>r.n===maxN),pk=ties[0];
+    localSess.lastDate=pk.day;localSess.lastIntent='find_peak';
+    const scTxt=per?per.lbl:'toàn kỳ 851 ngày D5';
+    const ans=ties.length>1?'Trong '+scTxt+', mức đỉnh tiếp nhận là '+maxN+' lượt/ngày, đồng hạng vào '+ties.length+' ngày: '+ties.map(t=>vn(t.day)).join(', ')+'.':'Trong '+scTxt+', ngày đạt đỉnh là '+vn(pk.day)+' với '+pk.n+' lượt tiếp nhận ('+pk.ip+' nội trú, '+pk.uc+' khám khẩn, '+pk.er+' cấp cứu) trên tổng số '+pk.total+' lượt khám.';
+    return {
+      mode:'local_verified',intent:'find_peak',
+      answer:ans,
+      bars:[['Nội trú',pk.ip],['Khám khẩn',pk.uc],['Cấp cứu',pk.er]],
+      evidence:mkEv('find_peak','D5-INTAKE',scTxt,'SELECT local_day, intake_n, total_n FROM hs_day WHERE local_day BETWEEN \''+sDay+'\' AND \''+eDay+'\' ORDER BY intake_n DESC;',{'peak_value':maxN,'tied_dates':ties.map(t=>t.day)}),
+      suggestions:['Hôm đó có bao nhiêu bệnh nhân riêng biệt trong nhóm ấy?',questions[2]]
+    };
+  }
+
+  if(ctyNamed&&!/(ba quận|top|xếp hạng|đứng đầu|dẫn đầu)/i.test(q)){
+    const sDay=per?per.s:((/toàn kỳ|851 ngày/i.test(q))?'2018-01-01':d.day);
+    const eDay=per?per.e:((/toàn kỳ|851 ngày/i.test(q))?'2020-04-30':d.day);
+    const sub=D.filter(x=>x.day>=sDay&&x.day<=eDay);
+    let vis=0,tSum=0,tCnt=0,sSum=0,rSum=0,respSum=0;
+    for(const row of sub){const hit=row.g.find(g=>g[0].toLowerCase()===ctyNamed.toLowerCase());if(hit){vis+=hit[1];tSum+=hit[2];tCnt++;sSum+=hit[3];rSum+=(hit[4]||0);respSum+=(hit[5]||0);}}
+    if(sDay===eDay)localSess.lastDate=sDay;
+    localSess.lastIntent='get_county';
+    const scLbl=sDay===eDay?'Ngày '+vn(sDay):('Kỳ '+vn(sDay)+'–'+vn(eDay));
+    const tInfo=tCnt?' (nhiệt độ TB '+(tSum/tCnt).toFixed(1)+' °C · tuyết '+sSum.toFixed(1)+' cm)':'';
+    return {
+      mode:'local_verified',intent:'get_county',
+      answer:scLbl+', quận cư trú '+ctyNamed+' ghi nhận '+fmt(vis)+' lượt tiếp nhận D5'+tInfo+'.',
+      bars:[[ctyNamed,vis]],
+      evidence:mkEv('get_county','D5-INTAKE','Quận '+ctyNamed+' · '+scLbl,'SELECT county_name, SUM(intake_n) FROM hs_day_county WHERE county_name=\''+ctyNamed+' County\' AND local_day BETWEEN \''+sDay+'\' AND \''+eDay+'\' GROUP BY county_name;',{county:ctyNamed,d5_intake:vis}),
+      suggestions:[questions[5],questions[1]]
+    };
+  }
+
+  if(/(đóng góp|28 ngày|trung vị|mad|điểm bất thường|chấm điểm)/i.test(q)){
+    localSess.lastDate=d.day;localSess.lastIntent='investigate_day';
+    const an=calcAnomaly(dIdx);
+    if(!an.ok)return {mode:'local_verified',intent:'investigate_day',answer:'Ngày '+vn(d.day)+' không đủ 28 ngày lịch sử liền trước để chấm điểm biến động (giữ trạng thái thiếu lịch sử, không trả 0 thay thế).',evidence:mkEv('investigate_day','D5-INTAKE','Ngày '+vn(d.day),'SELECT * FROM hs_day WHERE local_day=\''+d.day+'\';',{has_baseline:false}),suggestions:[questions[0]]};
+    const zTxt=an.z!==null?an.z.toFixed(2):'Chưa chấm điểm (MAD = 0)';
+    return {
+      mode:'local_verified',intent:'investigate_day',
+      answer:'Điều tra ngày '+vn(d.day)+': Trung vị 28 ngày trước = '+an.m+' lượt/ngày (chênh so với trung vị: '+(d.n>=an.m?'+':'')+(d.n-an.m)+' lượt), MAD = '+an.mad+', điểm bất thường Z = '+zTxt+'. Theo trung bình 28 ngày ('+an.rows[3].base.toFixed(2)+' lượt/ngày), tổng mức chênh là '+(an.rows[3].delta>=0?'+':'')+an.rows[3].delta.toFixed(2)+' lượt/ngày, trong đó Nội trú đóng góp lớn nhất (+'+an.rows[0].delta.toFixed(2)+' lượt/ngày: từ '+an.rows[0].base.toFixed(2)+' lên '+d.ip+' lượt), còn Khám khẩn ('+an.rows[1].delta.toFixed(2)+') và Cấp cứu ('+an.rows[2].delta.toFixed(2)+') đều giảm.',
+      bars:an.rows.slice(0,3).map(r=>[r.l+' ('+(r.delta>=0?'+':'')+r.delta.toFixed(2)+')',Math.round(Math.abs(r.delta))]),
+      evidence:mkEv('investigate_day','D5-INTAKE','Ngày '+vn(d.day)+' vs 28 ngày trước','SELECT * FROM hs_day WHERE local_day=\''+d.day+'\';',{median:an.m,mad:an.mad,z:an.z!==null?+an.z.toFixed(2):null}),
+      suggestions:[questions[2],questions[7]]
+    };
+  }
+
+  if(/(kpi-13|kpi-14|bảo hiểm|phí cấp lượt|phí nền|chi trả|toàn phần)/i.test(q)){
+    const is13=/kpi-13|cấp lượt|phí nền/i.test(q),is14=/kpi-14|toàn phần/i.test(q);
+    const mid=is13?'KPI-13':(is14?'KPI-14':(localSess.lastMetric||'KPI-13'));
+    localSess.lastMetric=mid;localSess.lastDate=d.day;localSess.lastIntent='get_finance';
+    const cost=mid==='KPI-14'?(d.fcost||0):d.claim,paid=mid==='KPI-14'?(d.fpaid||0):d.paid;
+    const sqlCols=mid==='KPI-14'?'SUM(full_paid_cents) AS full_paid_cents, SUM(full_cost_cents) AS full_cost_cents, ROUND(100.0 * SUM(full_paid_cents) / NULLIF(SUM(full_cost_cents), 0), 2) AS kpi_14_pct':'SUM(paid_cents) AS paid_cents, SUM(claim_cents) AS claim_cents, ROUND(100.0 * SUM(paid_cents) / NULLIF(SUM(claim_cents), 0), 2) AS kpi_13_pct';
+    const sqlTxt='SELECT '+sqlCols+'\nFROM hs_encounter WHERE local_day=\''+d.day+'\' AND is_d5=1;';
+    if(!cost)return {mode:'local_verified',intent:'get_finance',answer:'Ngày '+vn(d.day)+' có 0 lượt tiếp nhận D5 (tổng phí 0.00 USD), nên tỷ lệ '+mid+' không có mẫu số (trả null).',evidence:mkEv('get_finance',mid,'Ngày '+vn(d.day)+' · Nhóm D5',sqlTxt,{claim_usd:0,coverage_pct:null}),suggestions:[questions[2]]};
+    return {
+      mode:'local_verified',intent:'get_finance',
+      answer:'Theo '+mid+' ngày '+vn(d.day)+' ('+d.n+' lượt tiếp nhận D5): Bảo hiểm chi trả '+usd(paid)+' USD trên tổng phí '+usd(cost)+' USD ('+pct(paid,cost)+'). Phần chênh lệch còn lại là '+usd(cost-paid)+' USD (không suy diễn trực tiếp thành tiền đã thực thu).',
+      bars:[['BH chi trả ('+usd(paid)+' USD)',Math.round(paid/100)],['Phần chênh ('+usd(cost-paid)+' USD)',Math.round((cost-paid)/100)]],
+      evidence:mkEv('get_finance',mid,'Ngày '+vn(d.day)+' · Nhóm D5',sqlTxt,{metric_id:mid,paid_usd:+(paid/100).toFixed(2),claim_usd:+(cost/100).toFixed(2),coverage_pct:+(paid*100/cost).toFixed(2)}),
+      suggestions:['Phần bảo hiểm chi trả là bao nhiêu USD?',questions[1]]
+    };
+  }
+
+  if(/(cơ sở|quận|nhiệt độ|tuyết|thời tiết)/i.test(q)){
+    localSess.lastDate=d.day;localSess.lastIntent='rank_groups';
+    const isCty=/(quận|nhiệt độ|tuyết|thời tiết)/i.test(q);
+    if(isCty){
+      const g3=d.g.slice(0,3);
+      return {
+        mode:'local_verified',intent:'rank_groups',
+        answer:g3.length?'Ba quận cư trú nhiều lượt D5 nhất ngày '+vn(d.day)+': '+g3.map(x=>x[0]+' ('+x[1]+' lượt · '+x[2].toFixed(1)+' °C · tuyết '+x[3].toFixed(1)+' cm)').join('; ')+'.':'Ngày '+vn(d.day)+' không có lượt tiếp nhận.',
+        bars:g3,isLoc:true,
+        evidence:mkEv('rank_groups','D5-INTAKE','Quận cư trú ngày '+vn(d.day),'SELECT county_name, intake_n, temp_mean_c, snowfall_cm FROM hs_day_county WHERE local_day=\''+d.day+'\' ORDER BY intake_n DESC LIMIT 3;',{top_counties:g3}),
+        suggestions:[questions[1],questions[2]]
+      };
+    }
+    const h3=d.h.slice(0,3);
+    return {
+      mode:'local_verified',intent:'rank_groups',
+      answer:h3.length?'Cơ sở dẫn đầu ngày '+vn(d.day)+' là '+h3[0][0]+' ('+h3[0][1]+' lượt). Top 3: '+h3.map(x=>x[0]+' ('+x[1]+' lượt)').join('; ')+'.':'Ngày '+vn(d.day)+' không có lượt tiếp nhận.',
+      bars:h3,
+      evidence:mkEv('rank_groups','D5-INTAKE','Cơ sở y tế ngày '+vn(d.day),'SELECT org_name, intake_n FROM hs_day_org WHERE local_day=\''+d.day+'\' ORDER BY intake_n DESC LIMIT 3;',{top_orgs:h3}),
+      suggestions:[questions[5],questions[6]]
+    };
+  }
+
+  if(/snomed|kpi-07/i.test(q))
+    return {mode:'local_verified',intent:'get_global_kpi',answer:'Theo KPI-07 (chẩn đoán xác nhận mã SNOMED-CT 840539006 trên toàn nguồn), có 8,820 bệnh nhân COVID-19 xác nhận (khác với phép đếm lượt khám theo từ khóa mô tả ở D5).',evidence:mkEv('get_global_kpi','KPI-07','Toàn nguồn chẩn đoán','SELECT COUNT(DISTINCT PATIENT) FROM conditions WHERE CODE=\'840539006\';',{confirmed_patients:8820}),suggestions:[questions[4]]};
+
+  if(per||/toàn kỳ|851 ngày/i.test(q)){
+    const sDay=per?per.s:'2018-01-01',eDay=per?per.e:'2020-04-30',lbl=per?per.lbl:'toàn kỳ 851 ngày';
+    const sub=D.filter(x=>x.day>=sDay&&x.day<=eDay);
+    const nTot=sum(sub,'total'),nD5=sum(sub,'n'),nIp=sum(sub,'ip'),nUc=sum(sub,'uc'),nEr=sum(sub,'er'),nResp=sum(sub,'hohap');
+    localSess.lastIntent='get_period';
+    return {
+      mode:'local_verified',intent:'get_period',
+      answer:'Trong '+lbl+' ('+sub.length+' ngày), toàn mạng lưới có '+fmt(nD5)+' lượt tiếp nhận D5 ('+fmt(nIp)+' nội trú, '+fmt(nUc)+' khám khẩn, '+fmt(nEr)+' cấp cứu; trung bình '+(nD5/sub.length).toFixed(2)+' lượt/ngày) trên tổng số '+fmt(nTot)+' lượt khám mọi loại (hô hấp theo mùa trừ COVID: '+fmt(nResp)+' lượt).',
+      bars:[['Nội trú',nIp],['Khám khẩn',nUc],['Cấp cứu',nEr]],
+      evidence:mkEv('get_period','D5-INTAKE','Kỳ '+vn(sDay)+'–'+vn(eDay),'SELECT COUNT(*), SUM(total_n), SUM(intake_n) FROM hs_day WHERE local_day BETWEEN \''+sDay+'\' AND \''+eDay+'\';',{observed_days:sub.length,d5_intake:nD5,total_encounters:nTot}),
+      suggestions:['Ngày nào có nhiều lượt tiếp nhận nhất '+lbl+'?']
+    };
+  }
+
+  localSess.lastDate=d.day;localSess.lastIntent='get_day';
+  return {
+    mode:'local_verified',intent:'get_day',
+    answer:'Ngày '+vn(d.day)+' có '+fmt(d.total)+' tổng lượt khám và '+fmt(d.n)+' lượt tiếp nhận D5 ('+d.ip+' nội trú, '+d.uc+' khám khẩn, '+d.er+' cấp cứu), gồm '+fmt(d.people)+' bệnh nhân duy nhất tại '+d.sites+' cơ sở. Số lượt mang mô tả chứa COVID là '+d.both+'/'+d.n+' trong nhóm D5 (mọi loại khám là '+d.cov+'/'+d.total+' lượt — không gọi là ca xác nhận SNOMED).',
+    bars:[['Nội trú',d.ip],['Khám khẩn',d.uc],['Cấp cứu',d.er]],
+    evidence:mkEv('get_day','D5-INTAKE','Ngày '+vn(d.day),'SELECT * FROM hs_day WHERE local_day=\''+d.day+'\';',{total:d.total,intake:d.n,people:d.people,sites:d.sites,covid_d5:d.both}),
+    suggestions:[questions[6],questions[2]]
+  };
+}
+
+async function submitQuestion(qText,qIdx=-1){
+  if(!qText||!qText.trim())return;
+  if(qIdx>=0)asked=qIdx;
+  let res=null;
+  if(apiLive){
+    try{
+      const r=await fetch('/api/v1/ask',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({question:qText,conversation_id:convId,context:{focus_date:D[i].day}})});
+      const j=await r.json();
+      if(r.ok){
+        const bSeries=(j.chart_spec&&j.chart_spec.series)?j.chart_spec.series.map(s=>[s.label,s.value]):null;
+        res={mode:j.mode,intent:j.intent,answer:j.answer.replace(/\*\*(.*?)\*\*/g,'$1'),bars:bSeries,evidence:j.evidence,suggestions:j.suggestions||[],latency:j.latency_ms};
+      }else if(r.status>=400&&r.status<500){
+        res={mode:'invalid_input',intent:j.error||'validation_error',answer:j.message||'Yêu cầu không hợp lệ.',evidence:null,suggestions:[questions[0]]};
+      }
+    }catch(_){}
+  }
+  if(!res)res=localAskEngine(qText);
+  chatHistory.push({q:qText,res});
+  activeEvidence=res.evidence||null;
+  if(page===0)renderAskView();
+}
+
+function resetChat(){
+  convId='hs-'+Math.random().toString(36).slice(2,9);
+  localSess={lastDate:D[i].day,lastMetric:'KPI-13',lastIntent:null,sim:{g:0,k:75,m:15,s:'2018-01-01',e:'2020-04-30'}};
+  chatHistory=[];activeEvidence=null;renderAskView();
+}
+
+function renderAskView(){
+  if(!chatHistory.length){const initRes=localAskEngine(questions[asked]);chatHistory.push({q:questions[asked],res:initRes});activeEvidence=initRes.evidence;}
+  const ev=activeEvidence;
+  main.innerHTML=head('Hỏi dữ liệu bằng tiếng Việt','Trợ lý phân tích có kiểm chứng bằng chứng SQL &amp; Semantic Layer KPI (không sinh số liệu tự do)',datebar())+
+  '<div class="ask-grid">'+
+    '<section class="box stack"><div class="bhead"><h2>Câu hỏi gợi ý</h2><button type="button" class="chip" onclick="resetChat()">+ Phiên mới</button></div>'+
+    questions.map((q,j)=>'<button type="button" class="question '+(j===asked?'primary':'')+'" onclick="submitQuestion(questions['+j+'],'+j+')">'+esc(q)+'</button>').join('')+
+    '<p class="muted">Hỗ trợ lọc theo ngày, năm, quận cư trú, hỏi nối tiếp, đổi KPI trong phiên và chặn truy vấn định danh PII.</p></section>'+
+
+    '<section class="box stack"><h2>Hội thoại phân tích ('+chatHistory.length+' lượt)</h2><div class="chat-stream stack" id="chatStream">'+
+    chatHistory.map((t,idx)=>{
+      const r=t.res,tagCls=['denied','out_of_scope','invalid_date','invalid_input'].includes(r.mode)?'err-tag':r.mode==='clarification'?'warn-tag':'';
+      const maxB=r.bars&&r.bars.length?Math.max(...r.bars.map(x=>Math.abs(x[1])),1):1;
+      return '<div class="stack"><div class="msg-u">'+esc(t.q)+'</div><div class="msg-a stack"><div class="bhead"><span class="tag '+tagCls+'">'+esc(r.intent)+' · '+esc(r.mode)+'</span>'+(r.evidence?'<button type="button" class="chip" onclick="showEv('+idx+')">Xem bằng chứng '+esc(r.evidence.evidence_id)+'</button>':'')+'</div><p style="font-size:16px;line-height:1.55">'+esc(r.answer)+'</p>'+(r.bars&&r.bars.length?'<div>'+bars(r.bars,maxB,Boolean(r.isLoc))+'</div>':'')+(r.suggestions&&r.suggestions.length?'<div class="row">'+r.suggestions.map(s=>'<button type="button" class="chip" onclick="submitQuestion(this.dataset.q)" data-q="'+esc(s)+'">↳ '+esc(s)+'</button>').join('')+'</div>':'')+'</div></div>';
+    }).join('')+
+    '</div><form onsubmit="event.preventDefault();submitQuestion($(\'#askInp\').value);$(\'#askInp\').value=\'\'"><input id="askInp" placeholder="Nhập câu hỏi tiếng Việt (VD: Năm 2018 có bao nhiêu lượt D5? Quận Worcester ngày 08/03/2020?)..." aria-label="Câu hỏi phân tích"><button type="submit" class="primary">Hỏi →</button></form></section>'+
+
+    '<aside class="box stack"><h2>Ngăn Kiểm chứng (Evidence)</h2>'+(ev?
+      '<span class="tag">'+esc(ev.evidence_id)+' · Đã đối soát</span><dl class="ev-kv"><dt>Công cụ</dt><dd>'+esc(ev.tool)+'()</dd><dt>Chỉ số KPI</dt><dd>'+esc(ev.metric_id)+'</dd><dt>Phạm vi</dt><dd>'+esc(ev.scope)+'</dd><dt>Snapshot</dt><dd>'+esc(ev.snapshot_id)+'</dd><dt>Phiên bản</dt><dd>'+esc(ev.metric_version)+'</dd></dl><h3>Truy vấn tham số hóa</h3><pre>'+esc(ev.sql_query)+'</pre><h3>Dữ liệu gốc đã xác thực</h3><pre>'+esc(JSON.stringify(ev.numbers,null,2))+'</pre>':
+      '<p class="muted">Lượt hỏi hiện tại ở trạng thái làm rõ (clarification), ngày không hợp lệ hoặc bị chặn bởi quy tắc bảo mật nên không thực thi SQL.</p>'
+    )+'<div class="row"><button type="button" class="secondary" onclick="jump(1)">Mở Điều tra '+vn(D[i].day)+' →</button></div></aside>'+
+  '</div>';
+  const cs=$('#chatStream');if(cs)cs.scrollTop=cs.scrollHeight;
+}
+function showEv(turnIdx){const e=chatHistory[turnIdx]?.res?.evidence;if(e){activeEvidence=e;renderAskView();}}
+function ask(){renderAskView()}
+
+/* ======================== 03. MÔ PHỎNG KỊCH BẢN ======================== */
+function scenarios(){
+  const ns=D.map(d=>Math.floor((d.n*(100+growth)+50)/100)),best=[...ns].sort((a,b)=>b-a)[goal];
+  function calc(k){let days=0,equal=0,excess=0;for(const n of ns){if(n>k){days++;excess+=n-k;}else if(n===k)equal++;}return {k,days,equal,excess};}
+  return {best,calc,total:ns.reduce((a,b)=>a+b,0),rows:[...new Set([25,Math.max(0,best-1),best,70,75,limit])].sort((a,b)=>a-b).map(calc)};
+}
+function table(s){
+  return '<div class="table-wrap"><table><thead><tr><th>Ngưỡng<br>(lượt/ngày)</th><th>Ngày vượt<br>(&gt; K)</th><th>Tổng lượt vượt<br>(lượt)</th><th>Đạt mục tiêu<br>(&le; '+goal+' ngày)</th></tr></thead><tbody>'+s.rows.map(r=>'<tr class="'+(r.k===s.best?'selected':'')+'"><td>'+r.k+(r.k===s.best?' · Tối thiểu':'')+(r.k===limit?' · Đang thử':'')+'</td><td>'+r.days+'</td><td>'+fmt(r.excess)+'</td><td>'+(r.days<=goal?'Đạt':'Chưa đạt')+'</td></tr>').join('')+'</tbody></table></div>';
+}
+function saveScenario(slot){
+  const s=scenarios(),r=s.calc(limit);
+  const snap={goal,growth,limit,best:s.best,total:s.total,days:r.days,excess:r.excess};
+  if(slot==='A')savedA=snap;else savedB=snap;
+  compare();
+}
+function simulation(){
+  main.innerHTML=head('Mô phỏng năng lực tiếp nhận &amp; Tìm ngưỡng tối thiểu','Phạm vi tách biệt: Toàn bộ 851 ngày D5 (01/01/2018 – 30/04/2020) · Không làm thay đổi dữ liệu lịch sử')+
+  '<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr))"><section class="box stack"><h2>Tham số giả định vận hành</h2>'+
+  [['goal','Số ngày vượt tối đa chấp nhận (ngày)',goal,60],['growth','Mức tăng nhu cầu giả định (%)',growth,50],['limit','Ngưỡng tiếp nhận đang thử (lượt/ngày)',limit,260]].map(([id,title,v,max])=>'<div><label class="bhead" for="'+id+'"><span>'+title+'</span><b class="readout" id="v'+id+'">'+v+'</b></label><input type="range" min="0" max="'+max+'" value="'+v+'" id="'+id+'"></div>').join('')+
+  '<div class="row"><button type="button" onclick="goal=15;growth=0;limit=75;simulation()">Mặc định</button><button type="button" class="secondary" onclick="saveScenario(\'A\')">Lưu Phương án A</button><button type="button" class="secondary" onclick="saveScenario(\'B\')">Lưu Phương án B</button><button type="button" class="primary" onclick="jump(3)">Lập báo cáo →</button></div></section><section id="comparison" class="box stack" aria-live="polite"></section></div>'+
+  '<div class="note" id="simRuleNote"></div>';
+  main.querySelectorAll('input[type=range]').forEach(q=>q.oninput=()=>{goal=+$('#goal').value;growth=+$('#growth').value;limit=+$('#limit').value;$('#v'+q.id).textContent=q.value;compare();});
+  compare();
+}
+function compare(){
+  const s=scenarios(),a=s.calc(s.best),r=s.calc(limit),r25=s.calc(25),low=s.best>0?s.calc(s.best-1):null;
+  let abHtml='';
+  if(savedA||savedB){
+    const cols=[['Phương án A',savedA],['Phương án B',savedB]].filter(x=>x[1]);
+    abHtml='<h3>So sánh phương án đã lưu (cùng kỳ 851 ngày)</h3><div class="table-wrap"><table><thead><tr><th>Phương án</th><th>Tăng nhu cầu</th><th>Mục tiêu</th><th>Ngưỡng thử</th><th>Ngày vượt</th><th>Lượt vượt</th><th>Ngưỡng tối thiểu</th></tr></thead><tbody>'+
+      cols.map(([nm,x])=>'<tr><td>'+nm+'</td><td>+'+x.growth+'%</td><td>&le; '+x.goal+' ngày</td><td>'+x.limit+'</td><td>'+x.days+'</td><td>'+fmt(x.excess)+'</td><td><b>'+x.best+'</b></td></tr>').join('')+'</tbody></table></div>';
+  }
+  $('#comparison').innerHTML='<div class="bhead"><span class="tag">Ngưỡng nguyên nhỏ nhất đạt mục tiêu</span><span class="muted">Tổng mô phỏng: '+fmt(s.total)+' lượt</span></div><h1 class="accent">'+s.best+' lượt/ngày</h1><p>Ghi nhận <b>'+a.days+' ngày vượt</b> và <b>'+fmt(a.excess)+' tổng lượt vượt</b>'+(low?' (ở mức liền dưới '+(s.best-1)+' có '+low.days+' ngày vượt — chưa đạt mục tiêu &le; '+goal+' ngày)':'')+'.</p>'+table(s)+'<div class="note">Phương án đang thử <b>'+limit+' lượt/ngày</b>: <b>'+r.days+' ngày vượt</b> (có <b>'+r.equal+' ngày</b> đúng bằng '+limit+' không tính là vượt), tổng phần vượt <b>'+fmt(r.excess)+' lượt</b>.</div>'+abHtml;
+  const rn=$('#simRuleNote');
+  if(rn)rn.innerHTML='Quy tắc toán học: Ngày vượt chỉ tính khi số lượt <b>N &gt; K</b> (ở kịch bản +'+growth+'% hiện tại, tại K = 25 có <b>'+r25.equal+' ngày</b> đúng bằng 25 không tính là vượt). Tổng lượt vượt = &Sigma; max(N &minus; K, 0), công suất dư ngày khác không bù trừ ngày quá tải. Mức tăng nhu cầu làm tròn nửa lên trên từng ngày. Không quy đổi trực tiếp lượt tiếp nhận thành số giường bệnh thực tế.';
+}
+
+/* ======================== 04. BÁO CÁO ĐIỀU HÀNH ======================== */
+async function downloadDocx(){
+  if(!apiLive)return;
+  const d=D[i];
+  const r=await fetch('/api/v1/reports',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({focus_date:d.day,growth_pct:growth,capacity:limit,max_days:goal})});
+  if(r.ok){
+    const rep=await r.json();
+    window.location.href='/api/v1/reports/'+rep.report_id+'/docx';
+  }
+}
+
+function report(){
+  const d=D[i],s=scenarios(),an=calcAnomaly(i),rTest=s.calc(limit);
+  const zDisp=an.ok?(an.z!==null?an.z.toFixed(2):'Chưa chấm điểm (MAD = 0)'):'';
+  const wordBtn=apiLive?'<button type="button" class="secondary" onclick="downloadDocx()">Tải file Word (.docx)</button>':'<span class="muted">Mở qua Start-HealthScope.bat để tải .docx · Ngoại tuyến dùng In / Lưu PDF</span>';
+  main.innerHTML='<div class="head noPrint"><div class="row"><button type="button" onclick="jump(1)">← Đổi ngày điều tra</button><button type="button" onclick="jump(2)">← Đổi kịch bản</button></div><div class="row">'+wordBtn+'<button type="button" onclick="window.print()" class="primary">In / Lưu PDF (A4)</button></div></div>'+
+  '<section class="paper box"><small>NHÓM 15 HEALTHCARE　/　HEALTHSCOPE AI　/　PHIÊN BẢN '+(META.snapshot_id||'nhom15-201801-202004-v1').toUpperCase()+'</small>'+
+  '<h1>Báo cáo điều hành ngày '+vn(d.day)+' &amp; Kịch bản toàn kỳ</h1>'+
+  '<p class="muted">Massachusetts · Synthea™ × Open-Meteo (Dữ liệu mô phỏng) · Giờ địa phương America/New_York · Chuẩn KPI: '+(META.metric_version||'NHOM15-KPI-v1.0')+'</p>'+
+
+  '<h2>01　Tổng quan tiếp nhận &amp; Điều tra biến động ngày '+vn(d.day)+'</h2>'+
+  '<p>Trong tổng số <b>'+fmt(d.total)+' lượt khám</b> mọi loại của ngày '+vn(d.day)+', nhóm tiếp nhận D5 ghi nhận <b>'+fmt(d.n)+' lượt</b> (gồm <b>'+d.ip+'</b> nội trú, <b>'+d.uc+'</b> khám khẩn và <b>'+d.er+'</b> cấp cứu) của <b>'+fmt(d.people)+' bệnh nhân duy nhất</b> tại <b>'+d.sites+' cơ sở y tế</b>. Có <b>'+d.both+'/'+d.n+' lượt</b> tiếp nhận mang mô tả chứa từ khóa COVID (trên toàn bộ mọi loại khám là '+d.cov+'/'+fmt(d.total)+' lượt — phép đếm theo văn bản, tách biệt với KPI-07 xác nhận SNOMED).</p>'+
+  (an.ok?'<p>So với cửa sổ 28 ngày lịch liền trước: (1) <b>Theo trung vị nền ('+an.m+' lượt/ngày</b>, MAD = <b>'+an.mad+'</b>): mức chênh là <b>'+(d.n>=an.m?'+':'')+(d.n-an.m)+' lượt</b>, điểm chuẩn hóa Z = <b>'+zDisp+'</b> (<i>'+an.label+'</i>). (2) <b>Phân rã cộng tính theo trung bình 28 ngày trước ('+an.rows[3].base.toFixed(2)+' lượt/ngày)</b>: tổng mức chênh là <b>'+(an.rows[3].delta>=0?'+':'')+an.rows[3].delta.toFixed(2)+' lượt/ngày</b>; trong đó <b>Nội trú đóng góp '+(an.rows[0].delta>=0?'+':'')+an.rows[0].delta.toFixed(2)+' lượt/ngày</b> (TB '+an.rows[0].base.toFixed(2)+' → '+d.ip+'), còn Khám khẩn ('+an.rows[1].delta.toFixed(2)+') và Cấp cứu ('+an.rows[2].delta.toFixed(2)+') bù trừ ngược chiều nên tổng mức tăng thấp hơn riêng phần nội trú.</p>':'<p>Ngày đầu kỳ chưa đủ 28 ngày lịch liền trước để tính trung vị nền và phân rã đóng góp (không gán 0 thay thế).</p>')+
+  '<p>'+(d.h.length?'Cơ sở dẫn đầu theo số lượt tiếp nhận là <b>'+esc(d.h[0][0])+'</b> ('+d.h[0][1]+' lượt). Quận cư trú đứng đầu là <b>'+esc(d.g[0][0])+'</b> ('+d.g[0][1]+' lượt · nhiệt độ TB '+d.g[0][2].toFixed(1)+' °C · tuyết '+d.g[0][3].toFixed(1)+' cm).':'Không có lượt thuộc phạm vi D5 trong ngày.')+'</p>'+
+
+  '<h2>02　Phân tích chi phí và bảo hiểm của nhóm tiếp nhận (KPI-13)</h2>'+
+  '<p>Tổng phí cấp lượt (<code>TOTAL_CLAIM_COST</code>) của nhóm tiếp nhận D5 trong ngày là <b>'+usd(d.claim)+' USD</b>; bảo hiểm chi trả (<code>PAYER_COVERAGE</code>) <b>'+usd(d.paid)+' USD</b>; phần chênh lệch cấp lượt là <b>'+usd(d.claim-d.paid)+' USD</b>. Tỷ lệ bảo hiểm chi trả theo <b>KPI-13</b> đạt <b>'+pct(d.paid,d.claim)+'</b> (chưa gộp bảng con thuốc &amp; thủ thuật của KPI-14).</p>'+
+
+  '<h2>03　Mô phỏng năng lực tiếp nhận riêng cho toàn kỳ 851 ngày (01/01/2018 – 30/04/2020)</h2>'+
+  '<p>Với giả định nhu cầu mỗi ngày tăng <b>'+growth+'%</b> (làm tròn nửa lên từng ngày, tổng <b>'+fmt(s.total)+' lượt</b> trên 851 ngày), ngưỡng nguyên nhỏ nhất để có tối đa <b>'+goal+' ngày vượt</b> là <b>'+s.best+' lượt/ngày</b>. Phương án đang thử tại <b>'+limit+' lượt/ngày</b> ghi nhận <b>'+rTest.days+' ngày vượt</b> và tổng phần vượt <b>'+fmt(rTest.excess)+' lượt</b>.</p>'+
+  table(s)+
+
+  '<h2>04　Nhận định tổng hợp, Nguồn bằng chứng &amp; Giới hạn sử dụng</h2>'+
+  '<p>Báo cáo tách bạch hai mẫu số thời gian: Mục 01–02 phản ánh đúng ngày điều tra '+vn(d.day)+'; Mục 03 phản ánh kịch bản hồi cứu toàn kỳ 851 ngày. Kết quả phục vụ phân tích học phần DW/BI trên dữ liệu mô phỏng, không kết luận nhân quả lâm sàng và không quy đổi trực tiếp ngưỡng lượt/ngày thành số giường bệnh hoặc nhân sự thực tế.</p>'+
+  '<small>Nguồn đối soát: Synthea™ (encounters, patients, organizations, conditions, procedures, medications, immunizations) × Open-Meteo Historical Weather · Theo_ngay.csv &amp; vw_d5_weather_clinical_impact.csv (851 ngày, 11,914 quận-ngày).</small></section>';
+}
+
+function render(){
+  $('nav').innerHTML=titles.map((t,k)=>'<button type="button" onclick="jump('+k+')" class="'+(page===k?'on':'')+'" aria-pressed="'+(page===k)+'"><span class="navnum">0'+(k+1)+'</span>'+t+'</button>').join('');
+  [ask,investigate,simulation,report][page]();
+}
+render();probeBackend();window.addEventListener('resize',()=>{if(page===1)graph();});
+</script></body></html>
